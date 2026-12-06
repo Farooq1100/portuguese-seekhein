@@ -219,7 +219,12 @@ function practice(d){
 }
 const norm=t=>String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/farooq|faruk|faruq|farouk/g,"farooq").replace(/[^a-z ]/g,"").replace(/\s+/g," ").trim();
 function phon(t){return norm(t).replace(/\s+/g,"").replace(/^h/,"").replace(/ç/g,"s").replace(/ss/g,"s").replace(/(.)\1+/g,"$1").replace(/nh/g,"n").replace(/lh/g,"l").replace(/ao|am$/g,"ao").replace(/[eiy]$/,"").replace(/v/g,"b").replace(/z/g,"s").replace(/ou/g,"o").replace(/ei/g,"e")}
-function match(said,want){const a=norm(said),b=norm(want);if(!a)return false;if(a.includes(b))return true;return Math.max(sim(a,b),sim(phon(said),phon(want)))>=.68}
+function wmatch(x,y){const n=norm(x),m=norm(y);return n===m||Math.max(sim(n,m),sim(phon(x),phon(y)))>=(m.length<=3?.66:.72)}
+function match(said,want){const a=norm(said),b=norm(want);if(!a)return false;if(a.includes(b))return true;
+ const sw=a.split(" "),ww=b.split(" ");let hit=0;
+ for(const w of ww){if(sw.some(x=>wmatch(x,w))||sw.some((x,i)=>i<sw.length-1&&wmatch(x+sw[i+1],w))||(i=>false)())hit++}
+ const need=ww.length<=3?ww.length:Math.ceil(ww.length*.8);
+ return hit>=need&&Math.max(sim(a,b),sim(phon(said),phon(want)))>=.6}
 function sim(a,b){if(!a||!b)return 0;const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return 1-d[m][n]/Math.max(m,n)}
 const optsHtml=a=>`<div class="opts">${a.map(t=>`<button class="opt">${esc(t)}</button>`).join("")}</div>`;
 
