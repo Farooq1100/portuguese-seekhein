@@ -132,15 +132,19 @@ function learn(d,i){
  onHome=false;S.cur={d,m:"l",i};save();
  const w=DAYS[d].w[i],n=DAYS[d].w.length;
  app.innerHTML=`<div class="top"><button class="x" id="x">✕</button><div class="bar"><i style="width:${(i/n)*50}%"></i></div></div>
- <p class="mut">Naya lafz ${i+1} / ${n}. Har button daba kar sunein (mard, aurat, tez, aahista). Phir 3 baar zor se bolein.</p>
+ <p class="mut">Naya lafz ${i+1} / ${n}. Sunein, phir peela 🎤 daba kar bolein. App batayegi sahi bola ya nahi.</p>
  <div class="card"><button class="spk" id="s" aria-label="Sunein">🔊</button>
  <div class="pt">${esc(w.pt)}</div><div class="say">🗣️ ${esc(w.say)}</div><div class="ur">= ${esc(w.ur)}</div>
  ${voiceBtns}
  <div class="use">💡 ${esc(w.use)}</div></div>
+ ${(D||(SRC&&!micBlocked))?`<button class="mic" id="mic">🎤 Dabayein aur Portuguese bolein</button><p class="mut" id="part"></p><input id="said" type="hidden" data-want="${esc(w.pt)}"><div id="fb"></div>`:""}
  <div style="margin-top:18px"><button class="big" id="nx">Maine 3 baar bol liya ✓</button></div>`;
  document.getElementById("x").onclick=()=>{delete S.cur;save();home()};
  document.getElementById("s").onclick=()=>speak(w.pt);
  bindV(w.pt);
+ const lm=document.getElementById("mic");if(lm){const sd=document.getElementById("said");
+  sd.addEventListener("input",()=>{const said=sd.value;if(!said)return;const ok=sim(norm(said),norm(w.pt))>=.7;document.getElementById("fb").innerHTML=ok?`<div class="fb ok">Zabardast! Bilkul sahi bola 🎉<small>Phone ne suna: "${esc(said)}"</small></div>`:`<div class="fb no">Thora farq hai, dobara 🎤 dabayein!<small>Phone ne suna: "${esc(said)}"<br>Sahi: <b>${esc(w.pt)}</b> (${esc(w.say)})</small></div>`;if(ok){S.xp+=5;save()}});
+  lm.onclick=()=>{sd.value="";if(!D)return nativeMic();if(D.active()){D.stop().catch(()=>{});return}D.start({language:"pt"}).catch(()=>{})}}
  document.getElementById("nx").onclick=()=>i+1<n?learn(d,i+1):practice(d);
  speak(w.pt);
 }
