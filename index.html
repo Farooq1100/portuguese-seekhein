@@ -46,6 +46,8 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .opt.ok{border-color:var(--ok);color:var(--ok)}.opt.no{border-color:var(--bad);color:var(--bad)}
 .vb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.vb button{min-height:48px;padding:10px 8px;font-size:15px}
 .mic{width:100%;background:var(--y);color:#13213d;font-size:19px;min-height:60px;margin:8px 0;box-shadow:0 4px 0 #b38f00}.mic.rec{background:var(--bad);color:#fff;box-shadow:none}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}.nav button{background:none;color:var(--ink);font-size:22px;min-height:60px;border-radius:0;display:flex;flex-direction:column;align-items:center;gap:0;padding:6px}.nav span{font-size:13px}main{padding-bottom:100px!important}
+.wl{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:10px 0}.wl .t{flex:1}.wl .t b{color:var(--blue);font-size:19px}.wl .s{font-size:13px;color:var(--mut)}.wl button{flex:none;min-height:44px;width:48px;padding:0;background:var(--sky)}
 .q{font-size:21px;font-weight:700;margin:4px 0 10px}
 .fb{border-radius:18px;padding:14px 16px;margin:12px 0;font-weight:700}
 .fb.ok{background:light-dark(#e3f6ea,#123322);color:var(--ok)}.fb.no{background:light-dark(#fdecea,#3a1714);color:var(--bad)}
@@ -57,6 +59,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 </head>
 <body>
 <div class="tiles"></div>
+<nav class="nav"><button data-v="home">🏠<span>Ghar</span></button><button data-v="words">📚<span>Mere lafz</span></button><button data-v="miss">❌<span>Ghaltiyan</span></button></nav>
 <main id="app"><h1>Portuguese Seekhein</h1><p class="mut">Load ho raha hai…</p></main>
 <div class="tiles"></div>
 <script>
@@ -84,8 +87,9 @@ const DAYS=[
   {pt:"Estou bem, obrigado",say:"ish-TOH bayn, oh-bree-GAA-doo",ur:"Main theek hoon, shukriya",use:"\"Como está?\" ka jawab."},
   {pt:"Falo um pouco de português",say:"FAA-loo oon POH-koo duh poor-too-GAYSH",ur:"Main thori si Portuguese bolta hoon",use:"Logon ko batayein, woh aahista bolenge."}]}
 ];
-const K="ptlearn1";let S={done:[],xp:0,streak:0,last:""};
+const K="ptlearn1";let S={done:[],xp:0,streak:0,last:"",kw:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
+const mark=(w,ok)=>{S.kw=S.kw||{};const r=S.kw[w.pt]||(S.kw[w.pt]={ok:0,bad:0,miss:0});if(ok){r.ok++;if(r.miss>0)r.miss--}else{r.bad++;r.miss=Math.min(r.miss+1,3)}r.t=Date.now()};
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 const app=document.getElementById("app");
@@ -128,10 +132,19 @@ function home(){
  const r=document.getElementById("rev");if(r)r.onclick=()=>practice(-1);
 }
 
+const missWords=()=>allW().filter(w=>{const r=(S.kw||{})[w.pt];return r&&r.miss>0}).sort((a,b)=>S.kw[b.pt].miss-S.kw[a.pt].miss);
+const knownWords=()=>allW().filter(w=>{const r=(S.kw||{})[w.pt];return r&&r.ok>0});
+function wordRow(w,extra){return `<div class="wl"><button data-say="${esc(w.pt)}" aria-label="Sunein">🔊</button><div class="t"><b>${esc(w.pt)}</b> <span class="s">${esc(w.say)}</span><br>${esc(w.ur)}${extra?`<br><span class="s">${extra}</span>`:""}</div></div>`}
+function bindSay(){app.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say))}
+function words(){onHome=false;delete S.cur;save();const k=knownWords();
+ app.innerHTML=`<h1>📚 Mere lafz</h1><p class="mut">Jo lafz aap ne kam se kam ek dafa sahi kiye. Abhi tak: <b>${k.length}</b> / ${allW().length}</p>${k.length?k.map(w=>{const r=S.kw[w.pt];const st=r.ok>=5&&!r.miss?"⭐⭐⭐ pakka yaad":r.ok>=2?"⭐⭐ achha":"⭐ naya";return wordRow(w,st)}).join(""):`<div class="card"><p>Abhi koi lafz nahi. 🏠 Ghar par ja kar Dia 1 shuru karein!</p></div>`}`;bindSay()}
+function misses(){onHome=false;delete S.cur;save();const m=missWords();
+ app.innerHTML=`<h1>❌ Ghaltiyan</h1><p class="mut">Jin lafzon mein ghalti hui. Har sahi jawab se ghalti kam hoti hai, aur pakki ho jaye to lafz yahan se hat jata hai.</p>${m.length?`<button class="big" id="pm" style="margin-bottom:12px">💪 In ki practice karein</button>`+m.map(w=>wordRow(w,"Ghaltiyan: "+"❌".repeat(S.kw[w.pt].miss))).join(""):`<div class="card"><p>Koi ghalti nahi! Shabaash 🎉</p></div>`}`;bindSay();const pm=document.getElementById("pm");if(pm)pm.onclick=()=>practice(-2)}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{try{speechSynthesis.cancel()}catch(e){}if(typeof rec!=="undefined"&&rec&&recOn)rec.stop();const v=b.dataset.v;if(v==="words")words();else if(v==="miss")misses();else{delete S.cur;save();home()}window.scrollTo(0,0)});
 function learn(d,i){
  onHome=false;S.cur={d,m:"l",i};save();
  const w=DAYS[d].w[i],n=DAYS[d].w.length;
- app.innerHTML=`<div class="top"><button class="x" id="x">✕</button><div class="bar"><i style="width:${(i/n)*50}%"></i></div></div>
+ app.innerHTML=`<div class="top"><button class="x" id="x">🏠</button><div class="bar"><i style="width:${(i/n)*50}%"></i></div></div>
  <p class="mut">Naya lafz ${i+1} / ${n}. Sunein, phir peela 🎤 daba kar bolein. App batayegi sahi bola ya nahi.</p>
  <div class="card"><button class="spk" id="s" aria-label="Sunein">🔊</button>
  <div class="pt">${esc(w.pt)}</div><div class="say">🗣️ ${esc(w.say)}</div><div class="ur">= ${esc(w.ur)}</div>
@@ -144,7 +157,7 @@ function learn(d,i){
  bindV(w.pt);
  const nx=document.getElementById("nx");let tries=0;
  const lm=document.getElementById("mic");if(lm){nx.style.display="none";const sd=document.getElementById("said");
-  sd.addEventListener("input",()=>{const said=sd.value;if(!said)return;const ok=sim(norm(said),norm(w.pt))>=.7;document.getElementById("fb").innerHTML=ok?`<div class="fb ok">Zabardast! Bilkul sahi bola 🎉<small>Phone ne suna: "${esc(said)}"</small></div>`:`<div class="fb no">Thora farq hai, dobara 🎤 dabayein!<small>Phone ne suna: "${esc(said)}"<br>Sahi: <b>${esc(w.pt)}</b> (${esc(w.say)})</small></div>`;if(ok){S.xp+=5;save();nx.style.display="";nx.textContent="Shabaash! Aage chalein →"}else{tries++;if(tries>=3){nx.style.display="";nx.textContent="Abhi mushkil hai, aage chalein →"}}});
+  sd.addEventListener("input",()=>{const said=sd.value;if(!said)return;const ok=match(said,w.pt);document.getElementById("fb").innerHTML=ok?`<div class="fb ok">Zabardast! Bilkul sahi bola 🎉<small>Phone ne suna: "${esc(said)}"</small></div>`:`<div class="fb no">Thora farq hai, dobara 🎤 dabayein!<small>Phone ne suna: "${esc(said)}"<br>Sahi: <b>${esc(w.pt)}</b> (${esc(w.say)})</small></div>`;mark(w,ok);if(ok){S.xp+=5;save();nx.style.display="";nx.textContent="Shabaash! Aage chalein →"}else{tries++;if(tries>=3){nx.style.display="";nx.textContent="Abhi mushkil hai, aage chalein →"}}});
   lm.onclick=()=>{sd.value="";if(!D)return nativeMic();if(D.active()){D.stop().catch(()=>{});return}D.start({language:"pt"}).catch(()=>{})}}
  document.getElementById("nx").onclick=()=>i+1<n?learn(d,i+1):practice(d);
  speak(w.pt);
@@ -158,16 +171,16 @@ function makeQ(w,pool){
 function practice(d){
  onHome=false;S.cur={d,m:"p"};save();
  const pool=allW();
- let words=d>=0?DAYS[d].w.slice():[];
+ let words=d>=0?DAYS[d].w.slice():d===-2?missWords().slice(0,8):[];
  const old=DAYS.filter((x,i)=>S.done.includes(i)&&i!==d).flatMap(x=>x.w);
- const rev=shuf(old).slice(0,d>=0?4:12);
+ const rev=d===-2?[]:shuf(old).slice(0,d>=0?4:12);
  let qs=[...shuf(words).map(w=>makeQ(w,pool)),...shuf(words).map(w=>makeQ(w,pool)),...rev.map(w=>makeQ(w,pool))];
- qs=d>=0?[...qs.slice(0,6),...shuf(qs.slice(6))]:shuf(qs);
+ qs=d!==-1?[...qs.slice(0,6),...shuf(qs.slice(6))]:shuf(qs);
  const total=qs.length;let k=0,right=0;
  const run=()=>{
   if(!qs.length)return finish(d,right,total);
   const q=qs[0],w=q.w;
-  const head=`<div class="top"><button class="x" id="x">✕</button><div class="bar"><i style="width:${(d>=0?50:0)+(k/(total+k-right||1))*(d>=0?50:100)}%"></i></div></div>`;
+  const head=`<div class="top"><button class="x" id="x">🏠</button><div class="bar"><i style="width:${(d>=0?50:0)+(k/(total+k-right||1))*(d>=0?50:100)}%"></i></div></div>`;
   let body="";
   if(q.t==="hear")body=`<p class="q">Suniye: iska matlab kya hai?</p><div class="row"><button class="spk" id="s">🔊</button></div>${voiceBtns}${optsHtml(q.opts.map(o=>o.ur))}`;
   if(q.t==="read")body=`<p class="q">Portuguese mein kaise kahenge?<br><span style="color:var(--blue)">"${esc(w.ur)}"</span></p>${optsHtml(q.opts.map(o=>o.pt))}`;
@@ -184,15 +197,15 @@ function practice(d){
   ob.forEach((b,i)=>b.onclick=()=>{if(go.dataset.done)return;sel=i;ob.forEach(x=>x.classList.remove("sel"));b.classList.add("sel");if(q.t==="read")speak(q.opts[i].pt);go.disabled=false});
   go.onclick=()=>{
    if(go.dataset.done){qs.shift();k++;return run()}
-   if(q.t==="speak"){if(D&&D.active())D.stop().catch(()=>{});if(recOn&&rec)rec.stop();const said=document.getElementById("said").value;const sc=sim(norm(said),norm(w.pt)),fb=document.getElementById("fb");
+   if(q.t==="speak"){if(D&&D.active())D.stop().catch(()=>{});if(recOn&&rec)rec.stop();const said=document.getElementById("said").value;const sc=match(said,w.pt)?1:0,fb=document.getElementById("fb");
     if(!said.trim()){fb.innerHTML=`<div class="fb no">Pehle bolein ya likhein.<small>Peela 🎤 button dabayein aur "${esc(w.pt)}" bolein, ya box mein likh dein.</small></div>`;return}
-    if(sc>=.7){right++;S.xp+=15;go.dataset.done=1;go.textContent="Aage chalein →";fb.innerHTML=`<div class="fb ok">Zabardast! Phone ne sahi suna 🎉<small>Aap ne kaha: "${esc(said)}"</small></div>`;speak(w.pt);save()}
-    else{q.tries=(q.tries||0)+1;if(q.tries>=3&&sk){sk.style.display="";sk.textContent="Abhi mushkil hai, aage chalein →"}fb.innerHTML=`<div class="fb no">Thora sa farq hai. Dobara koshish karein!<small>Phone ne suna: "${esc(said)}"<br>Sahi: <b>${esc(w.pt)}</b> (${esc(w.say)}). Pehle aahista awaaz sunein, phir dobara bolein.</small></div>`;document.getElementById("said").value=""}
+    if(sc>=.7){mark(w,true);right++;S.xp+=15;go.dataset.done=1;go.textContent="Aage chalein →";fb.innerHTML=`<div class="fb ok">Zabardast! Phone ne sahi suna 🎉<small>Aap ne kaha: "${esc(said)}"</small></div>`;speak(w.pt);save()}
+    else{mark(w,false);save();q.tries=(q.tries||0)+1;if(q.tries>=3&&sk){sk.style.display="";sk.textContent="Abhi mushkil hai, aage chalein →"}fb.innerHTML=`<div class="fb no">Thora sa farq hai. Dobara koshish karein!<small>Phone ne suna: "${esc(said)}"<br>Sahi: <b>${esc(w.pt)}</b> (${esc(w.say)}). Pehle aahista awaaz sunein, phir dobara bolein.</small></div>`;document.getElementById("said").value=""}
     return}
    const ok=q.opts[sel].pt===w.pt;go.dataset.done=1;
    ob.forEach((b,i)=>{if(q.opts[i].pt===w.pt)b.classList.add("ok");else if(i===sel)b.classList.add("no")});
    const fb=document.getElementById("fb");
-   if(ok){right++;S.xp+=10;fb.innerHTML=`<div class="fb ok">Shabaash! Bilkul sahi 🎉<small>${esc(w.pt)} = ${esc(w.ur)}</small></div>`}
+   mark(w,ok);if(ok){right++;S.xp+=10;fb.innerHTML=`<div class="fb ok">Shabaash! Bilkul sahi 🎉<small>${esc(w.pt)} = ${esc(w.ur)}</small></div>`}
    else{qs.push(makeQ(w,pool));fb.innerHTML=`<div class="fb no">Koi baat nahi! Sahi jawab:<small><b>${esc(w.pt)}</b> (${esc(w.say)}) = ${esc(w.ur)}<br>Ise 3 baar bolein. Yeh sawaal baad mein dobara aayega.</small></div>`}
    speak(w.pt);go.textContent="Aage chalein →";save();
   };
@@ -200,6 +213,8 @@ function practice(d){
  run();
 }
 const norm=t=>String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/farooq|faruk|faruq|farouk/g,"farooq").replace(/[^a-z ]/g,"").replace(/\s+/g," ").trim();
+function phon(t){return norm(t).replace(/\s+/g,"").replace(/^h/,"").replace(/ç/g,"s").replace(/ss/g,"s").replace(/(.)\1+/g,"$1").replace(/nh/g,"n").replace(/lh/g,"l").replace(/ao|am$/g,"ao").replace(/[eiy]$/,"").replace(/v/g,"b").replace(/z/g,"s").replace(/ou/g,"o").replace(/ei/g,"e")}
+function match(said,want){const a=norm(said),b=norm(want);if(!a)return false;if(a.includes(b))return true;return Math.max(sim(a,b),sim(phon(said),phon(want)))>=.68}
 function sim(a,b){if(!a||!b)return 0;const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return 1-d[m][n]/Math.max(m,n)}
 const optsHtml=a=>`<div class="opts">${a.map(t=>`<button class="opt">${esc(t)}</button>`).join("")}</div>`;
 
@@ -208,7 +223,7 @@ function finish(d,right,total){
  if(d>=0&&!S.done.includes(d))S.done.push(d);
  const t=today();if(S.last!==t){const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();S.streak=S.last===ys?S.streak+1:1;S.last=t}
  save();
- app.innerHTML=`<div class="card" style="margin-top:20px"><div style="font-size:60px">🏆</div><h2>Parabéns, Farooq!</h2><p>(Parabéns = Mubarak ho! 🔊 puh-ruh-BAYNSH)</p><p class="ur">${d>=0?`Dia ${d+1} mukammal.`:"Dohrai mukammal."}</p><div class="stats"><div><b>${S.xp}</b>kul XP</div><div><b>${S.streak}</b>din lagataar</div></div></div>
+ app.innerHTML=`<div class="card" style="margin-top:20px"><div style="font-size:60px">🏆</div><h2>Parabéns, Farooq!</h2><p>(Parabéns = Mubarak ho! 🔊 puh-ruh-BAYNSH)</p><p class="ur">${d>=0?`Dia ${d+1} mukammal.`:d===-2?"Ghaltiyon ki practice mukammal.":"Dohrai mukammal."}</p><div class="stats"><div><b>${S.xp}</b>kul XP</div><div><b>${S.streak}</b>din lagataar</div></div></div>
  <p class="mut">Ab thread mein mujhe likhein "Dia ${d>=0?d+1:""} ho gaya", phir hum chat mein choti si baat-cheet ki practice karenge.</p>
  <button class="big" id="h">Wapas shuru par</button>`;
  speak("Parabéns!");document.getElementById("h").onclick=home;
