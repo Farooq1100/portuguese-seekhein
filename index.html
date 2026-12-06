@@ -102,7 +102,7 @@ function nativeMic(){
  rec.onresult=e=>{let fin="",part="";for(const r of e.results){if(r.isFinal){let best=r[0].transcript;const want=document.getElementById("said")?.dataset.want||"";let bs=-1;for(const a of r){const v=sim(norm(a.transcript),norm(want));if(v>bs){bs=v;best=a.transcript}}fin+=best}else part+=r[0].transcript}
   const p=document.getElementById("part");if(p)p.textContent=part;const i=document.getElementById("said");if(i&&fin){i.value=fin.trim();i.dispatchEvent(new Event("input"));document.getElementById("go")?.click()}};
  rec.onstart=()=>{recOn=true;micUI(true)};rec.onend=()=>{recOn=false;micUI(false)};
- rec.onerror=e=>{recOn=false;micUI(false);const bl=e.error==="not-allowed"||e.error==="service-not-allowed";const p=document.getElementById("part");if(p)p.textContent=bl?"Is jagah mic band hai. Zor se bolein, phir neeche likh dein ya aage chalein.":"Awaaz saaf nahi aayi, dobara dabayein.";const m=document.getElementById("mic");if(bl){micBlocked=true;if(m)m.style.display="none"}};
+ rec.onerror=e=>{recOn=false;micUI(false);const bl=e.error==="not-allowed"||e.error==="service-not-allowed";const p=document.getElementById("part");if(p)p.textContent=bl?"Is jagah mic band hai. Zor se bolein, phir neeche likh dein ya aage chalein.":"Awaaz saaf nahi aayi, dobara dabayein.";const m=document.getElementById("mic");if(bl){micBlocked=true;if(m)m.style.display="none";const k=document.getElementById("skip");if(k)k.style.display="";const n=document.getElementById("nx");if(n)n.style.display=""}};
  try{rec.start()}catch(e){}
 }
 try{if(window.claude&&claude.use)claude.use("dictation").then(x=>{D=x;if(D){D.onPartial(({text})=>{const p=document.getElementById("part");if(p)p.textContent=text});D.onFinal(({text})=>{const i=document.getElementById("said");if(i){i.value=(i.value+text).trimStart();i.dispatchEvent(new Event("input"))}});D.onState(({state,reason})=>{const b=document.getElementById("mic");if(!b)return;const on=state!=="idle";b.classList.toggle("rec",on);b.textContent=on?"⏹️ Bas, ruk jao":"🎤 Dabayein aur Portuguese bolein";if(reason==="unavailable"||reason==="not_granted")b.style.display="none"})}}).catch(()=>{})}catch(e){}
@@ -142,8 +142,9 @@ function learn(d,i){
  document.getElementById("x").onclick=()=>{delete S.cur;save();home()};
  document.getElementById("s").onclick=()=>speak(w.pt);
  bindV(w.pt);
- const lm=document.getElementById("mic");if(lm){const sd=document.getElementById("said");
-  sd.addEventListener("input",()=>{const said=sd.value;if(!said)return;const ok=sim(norm(said),norm(w.pt))>=.7;document.getElementById("fb").innerHTML=ok?`<div class="fb ok">Zabardast! Bilkul sahi bola 🎉<small>Phone ne suna: "${esc(said)}"</small></div>`:`<div class="fb no">Thora farq hai, dobara 🎤 dabayein!<small>Phone ne suna: "${esc(said)}"<br>Sahi: <b>${esc(w.pt)}</b> (${esc(w.say)})</small></div>`;if(ok){S.xp+=5;save()}});
+ const nx=document.getElementById("nx");let tries=0;
+ const lm=document.getElementById("mic");if(lm){nx.style.display="none";const sd=document.getElementById("said");
+  sd.addEventListener("input",()=>{const said=sd.value;if(!said)return;const ok=sim(norm(said),norm(w.pt))>=.7;document.getElementById("fb").innerHTML=ok?`<div class="fb ok">Zabardast! Bilkul sahi bola 🎉<small>Phone ne suna: "${esc(said)}"</small></div>`:`<div class="fb no">Thora farq hai, dobara 🎤 dabayein!<small>Phone ne suna: "${esc(said)}"<br>Sahi: <b>${esc(w.pt)}</b> (${esc(w.say)})</small></div>`;if(ok){S.xp+=5;save();nx.style.display="";nx.textContent="Shabaash! Aage chalein →"}else{tries++;if(tries>=3){nx.style.display="";nx.textContent="Abhi mushkil hai, aage chalein →"}}});
   lm.onclick=()=>{sd.value="";if(!D)return nativeMic();if(D.active()){D.stop().catch(()=>{});return}D.start({language:"pt"}).catch(()=>{})}}
  document.getElementById("nx").onclick=()=>i+1<n?learn(d,i+1):practice(d);
  speak(w.pt);
@@ -177,7 +178,7 @@ function practice(d){
   const s=document.getElementById("s");if(s){s.onclick=()=>speak(w.pt);if(q.t!=="read")speak(w.pt)}
   bindV(w.pt);
   const mic=document.getElementById("mic");if(mic)mic.onclick=()=>{if(!D){document.getElementById("said").value="";return nativeMic()}if(D.active()){D.stop().catch(()=>{});return}document.getElementById("said").value="";D.start({language:"pt"}).catch(e=>{if(e&&e.code==="unavailable")mic.style.display="none";else if(e&&e.code==="not_granted")mic.style.display="none"})};
-  const sk=document.getElementById("skip");if(sk)sk.onclick=()=>{qs.shift();k++;run()};
+  const sk=document.getElementById("skip");if(sk&&mic)sk.style.display="none";if(sk)sk.onclick=()=>{qs.shift();k++;run()};
   const sd=document.getElementById("said");if(sd)sd.oninput=()=>{if(!go.dataset.done)go.textContent="Check karein"};
   let sel=-1;const ob=[...app.querySelectorAll(".opt")];const go=document.getElementById("go");
   ob.forEach((b,i)=>b.onclick=()=>{if(go.dataset.done)return;sel=i;ob.forEach(x=>x.classList.remove("sel"));b.classList.add("sel");if(q.t==="read")speak(q.opts[i].pt);go.disabled=false});
@@ -186,7 +187,7 @@ function practice(d){
    if(q.t==="speak"){if(D&&D.active())D.stop().catch(()=>{});if(recOn&&rec)rec.stop();const said=document.getElementById("said").value;const sc=sim(norm(said),norm(w.pt)),fb=document.getElementById("fb");
     if(!said.trim()){fb.innerHTML=`<div class="fb no">Pehle bolein ya likhein.<small>Peela 🎤 button dabayein aur "${esc(w.pt)}" bolein, ya box mein likh dein.</small></div>`;return}
     if(sc>=.7){right++;S.xp+=15;go.dataset.done=1;go.textContent="Aage chalein →";fb.innerHTML=`<div class="fb ok">Zabardast! Phone ne sahi suna 🎉<small>Aap ne kaha: "${esc(said)}"</small></div>`;speak(w.pt);save()}
-    else{fb.innerHTML=`<div class="fb no">Thora sa farq hai. Dobara koshish karein!<small>Phone ne suna: "${esc(said)}"<br>Sahi: <b>${esc(w.pt)}</b> (${esc(w.say)}). Pehle aahista awaaz sunein, phir dobara bolein.</small></div>`;document.getElementById("said").value=""}
+    else{q.tries=(q.tries||0)+1;if(q.tries>=3&&sk){sk.style.display="";sk.textContent="Abhi mushkil hai, aage chalein →"}fb.innerHTML=`<div class="fb no">Thora sa farq hai. Dobara koshish karein!<small>Phone ne suna: "${esc(said)}"<br>Sahi: <b>${esc(w.pt)}</b> (${esc(w.say)}). Pehle aahista awaaz sunein, phir dobara bolein.</small></div>`;document.getElementById("said").value=""}
     return}
    const ok=q.opts[sel].pt===w.pt;go.dataset.done=1;
    ob.forEach((b,i)=>{if(q.opts[i].pt===w.pt)b.classList.add("ok");else if(i===sel)b.classList.add("no")});
