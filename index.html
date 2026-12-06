@@ -48,6 +48,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .mic{width:100%;background:var(--y);color:#13213d;font-size:19px;min-height:60px;margin:8px 0;box-shadow:0 4px 0 #b38f00}.mic.rec{background:var(--bad);color:#fff;box-shadow:none}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}.nav button{background:none;color:var(--ink);font-size:22px;min-height:60px;border-radius:0;display:flex;flex-direction:column;align-items:center;gap:0;padding:6px}.nav span{font-size:13px}main{padding-bottom:100px!important}
 .wl{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:10px 0}.wl .t{flex:1}.wl .t b{color:var(--blue);font-size:19px}.wl .s{font-size:13px;color:var(--mut)}.wl button{flex:none;min-height:44px;width:48px;padding:0;background:var(--sky)}
+.pc{display:block;width:100%;text-align:start;background:var(--sky);color:var(--ink);margin:6px 0;font-weight:500;min-height:48px}.pc b{color:var(--blue);font-size:19px}.pc span{color:var(--mut);font-size:15px}.pc small{font-size:15px}.bb{background:var(--bg);border:2px dashed var(--line)}.parts{margin-top:14px;text-align:start}
 .q{font-size:21px;font-weight:700;margin:4px 0 10px}
 .fb{border-radius:18px;padding:14px 16px;margin:12px 0;font-weight:700}
 .fb.ok{background:light-dark(#e3f6ea,#123322);color:var(--ok)}.fb.no{background:light-dark(#fdecea,#3a1714);color:var(--bad)}
@@ -67,25 +68,25 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 const DAYS=[
  {t:"Salaam aur shukriya",w:[
   {pt:"Olá",say:"oh-LAA",ur:"Hello / Salaam",use:"Kisi se bhi mil kar: \"Olá!\""},
-  {pt:"Bom dia",say:"bon DEE-uh",ur:"Subah bakhair (dopehar 12 baje tak)",use:"Subah dukaan mein: \"Bom dia!\""},
-  {pt:"Boa tarde",say:"BOH-uh TAARD",ur:"Dopehar / shaam ka salaam (12 baje ke baad)",use:"Dopehar ko office mein: \"Boa tarde!\""},
-  {pt:"Boa noite",say:"BOH-uh NOYT",ur:"Raat ka salaam / Shab bakhair",use:"Raat ko: \"Boa noite!\""},
+  {pt:"Bom dia",parts:[["Bom", "achha", "bon"], ["dia", "din", "DEE-uh"]],say:"bon DEE-uh",ur:"Subah bakhair (dopehar 12 baje tak)",use:"Subah dukaan mein: \"Bom dia!\""},
+  {pt:"Boa tarde",parts:[["Boa", "achhi", "BOH-uh"], ["tarde", "dopehar / shaam", "TAARD"]],say:"BOH-uh TAARD",ur:"Dopehar / shaam ka salaam (12 baje ke baad)",use:"Dopehar ko office mein: \"Boa tarde!\""},
+  {pt:"Boa noite",parts:[["Boa", "achhi", "BOH-uh"], ["noite", "raat", "NOYT"]],say:"BOH-uh NOYT",ur:"Raat ka salaam / Shab bakhair",use:"Raat ko: \"Boa noite!\""},
   {pt:"Obrigado",say:"oh-bree-GAA-doo",ur:"Shukriya (mard kehte hain)",use:"Koi madad kare: \"Obrigado!\""},
   {pt:"Adeus",say:"uh-DAY-oosh",ur:"Khuda hafiz",use:"Jaate waqt: \"Adeus!\""}]},
  {t:"Haan, nahi, maafi",w:[
   {pt:"Sim",say:"seen (naak se)",ur:"Haan",use:"\"Sim, obrigado.\" = Haan, shukriya."},
   {pt:"Não",say:"naaun (naak se)",ur:"Nahi",use:"\"Não, obrigado.\" = Nahi, shukriya."},
-  {pt:"Por favor",say:"poor fuh-VOR",ur:"Meharbani se / please",use:"\"Um café, por favor.\" = Ek coffee, please."},
+  {pt:"Por favor",parts:[["Por", "ke liye", "poor"], ["favor", "meharbani", "fuh-VOR"]],say:"poor fuh-VOR",ur:"Meharbani se / please",use:"\"Um café, por favor.\" = Ek coffee, please."},
   {pt:"Desculpe",say:"dish-KOOLP",ur:"Maaf kijiye / excuse me",use:"Kisi ka raasta rokna ho: \"Desculpe!\""},
-  {pt:"Não percebo",say:"naaun per-SAY-boo",ur:"Mujhe samajh nahi aaya",use:"Portugal mein yehi kehte hain (Brazil wala \"não entendo\" nahi)."},
-  {pt:"Mais devagar, por favor",say:"maish duh-vuh-GAAR, poor fuh-VOR",ur:"Thora aahista boliye, please",use:"Jab koi tez bole."}]},
+  {pt:"Não percebo",parts:[["Não", "nahi", "naaun"], ["percebo", "main samajhta hoon", "per-SAY-boo"]],say:"naaun per-SAY-boo",ur:"Mujhe samajh nahi aaya",use:"Portugal mein yehi kehte hain (Brazil wala \"não entendo\" nahi)."},
+  {pt:"Mais devagar, por favor",parts:[["Mais", "zyada", "maish"], ["devagar", "aahista", "duh-vuh-GAAR"], ["por favor", "please", "poor fuh-VOR"]],say:"maish duh-vuh-GAAR, poor fuh-VOR",ur:"Thora aahista boliye, please",use:"Jab koi tez bole."}]},
  {t:"Apna taaruf",w:[
-  {pt:"Chamo-me Farooq",say:"SHAA-moo-muh Farooq",ur:"Mera naam Farooq hai",use:"Portugal mein \"-me\" baad mein aata hai."},
-  {pt:"Sou do Paquistão",say:"soh doo puh-kish-TAAUN",ur:"Main Pakistan se hoon",use:"\"De onde é?\" (aap kahan se hain?) ka jawab."},
-  {pt:"Muito prazer",say:"MWEEN-too pruh-ZAIR",ur:"Aap se mil kar khushi hui",use:"Haath milate waqt."},
-  {pt:"Como está?",say:"KOH-moo ish-TAA",ur:"Aap kaise hain? (izzat se)",use:"Kisi bare ya ajnabi se."},
-  {pt:"Estou bem, obrigado",say:"ish-TOH bayn, oh-bree-GAA-doo",ur:"Main theek hoon, shukriya",use:"\"Como está?\" ka jawab."},
-  {pt:"Falo um pouco de português",say:"FAA-loo oon POH-koo duh poor-too-GAYSH",ur:"Main thori si Portuguese bolta hoon",use:"Logon ko batayein, woh aahista bolenge."}]}
+  {pt:"Chamo-me Farooq",parts:[["Chamo", "main bulata hoon", "SHAA-moo"], ["-me", "khud ko", "muh"], ["Farooq", "Farooq", "Farooq"]],say:"SHAA-moo-muh Farooq",ur:"Mera naam Farooq hai",use:"Portugal mein \"-me\" baad mein aata hai."},
+  {pt:"Sou do Paquistão",parts:[["Sou", "main hoon", "soh"], ["do", "se", "doo"], ["Paquistão", "Pakistan", "puh-kish-TAAUN"]],say:"soh doo puh-kish-TAAUN",ur:"Main Pakistan se hoon",use:"\"De onde é?\" (aap kahan se hain?) ka jawab."},
+  {pt:"Muito prazer",parts:[["Muito", "bohat", "MWEEN-too"], ["prazer", "khushi", "pruh-ZAIR"]],say:"MWEEN-too pruh-ZAIR",ur:"Aap se mil kar khushi hui",use:"Haath milate waqt."},
+  {pt:"Como está?",parts:[["Como", "kaise", "KOH-moo"], ["está", "hain", "ish-TAA"]],say:"KOH-moo ish-TAA",ur:"Aap kaise hain? (izzat se)",use:"Kisi bare ya ajnabi se."},
+  {pt:"Estou bem, obrigado",parts:[["Estou", "main hoon", "ish-TOH"], ["bem", "theek", "bayn"], ["obrigado", "shukriya", "oh-bree-GAA-doo"]],say:"ish-TOH bayn, oh-bree-GAA-doo",ur:"Main theek hoon, shukriya",use:"\"Como está?\" ka jawab."},
+  {pt:"Falo um pouco de português",parts:[["Falo", "main bolta hoon", "FAA-loo"], ["um pouco", "thora sa", "oon POH-koo"], ["de português", "Portuguese", "duh poor-too-GAYSH"]],say:"FAA-loo oon POH-koo duh poor-too-GAYSH",ur:"Main thori si Portuguese bolta hoon",use:"Logon ko batayein, woh aahista bolenge."}]}
 ];
 const K="ptlearn1";let S={done:[],xp:0,streak:0,last:"",kw:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
@@ -153,12 +154,12 @@ function learn(d,i){
  <div class="card"><button class="spk" id="s" aria-label="Sunein">🔊</button>
  <div class="pt">${esc(w.pt)}</div><div class="say">🗣️ ${esc(w.say)}</div><div class="ur">= ${esc(w.ur)}</div>
  ${voiceBtns}
- <div class="use">💡 ${esc(w.use)}</div></div>
+ <div class="use">💡 ${esc(w.use)}</div>${w.parts?`<div class="parts"><p class="q" style="font-size:17px;margin:0">🧩 Tukre: har tukra daba kar sunein</p>${w.parts.map(p=>`<button class="pc" data-say="${esc(p[0])}"><b>${esc(p[0])}</b> <span>🗣️ ${esc(p[2])}</span><br><small>= ${esc(p[1])}</small></button>`).join("")}<p class="q" style="font-size:17px;margin:12px 0 0">🔙 Peeche se jodein: upar se neeche, har ek sun kar bolein</p>${w.parts.map((_,i)=>w.parts.slice(w.parts.length-1-i).map(p=>p[0]).join(" ").replace(" -","-")).map(t=>`<button class="pc bb" data-slow="${esc(t)}">▶ ${esc(t)}</button>`).join("")}</div>`:""}</div>
  ${(D||(SRC&&!micBlocked))?`<button class="mic" id="mic">🎤 Dabayein aur Portuguese bolein</button><p class="mut" id="part"></p><input id="said" type="hidden" data-want="${esc(w.pt)}"><div id="fb"></div>`:""}
  <div style="margin-top:18px"><button class="big" id="nx">Maine 3 baar bol liya ✓</button></div>`;
  document.getElementById("x").onclick=()=>{delete S.cur;save();home()};
  document.getElementById("s").onclick=()=>speak(w.pt);
- bindV(w.pt);
+ bindV(w.pt);bindSay();app.querySelectorAll("[data-slow]").forEach(b=>b.onclick=()=>speak(b.dataset.slow,1));
  const nx=document.getElementById("nx");let tries=0;
  const lm=document.getElementById("mic");if(lm){nx.style.display="none";const sd=document.getElementById("said");
   sd.addEventListener("input",()=>{const said=sd.value;if(!said)return;const ok=match(said,w.pt);document.getElementById("fb").innerHTML=ok?`<div class="fb ok">Zabardast! Bilkul sahi bola 🎉<small>Phone ne suna: "${esc(said)}"</small></div>`:`<div class="fb no">Thora farq hai, dobara 🎤 dabayein!<small>Phone ne suna: "${esc(said)}"<br>Sahi: <b>${esc(w.pt)}</b> (${esc(w.say)})</small></div>`;mark(w,ok);if(ok){S.xp+=5;save();nx.style.display="";nx.textContent="Shabaash! Aage chalein →"}else{tries++;if(tries>=3){nx.style.display="";nx.textContent="Abhi mushkil hai, aage chalein →"}}});
