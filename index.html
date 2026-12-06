@@ -89,7 +89,8 @@ const DAYS=[
 ];
 const K="ptlearn1";let S={done:[],xp:0,streak:0,last:"",kw:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
-const mark=(w,ok)=>{S.kw=S.kw||{};const r=S.kw[w.pt]||(S.kw[w.pt]={ok:0,bad:0,miss:0});if(ok){r.ok++;if(r.miss>0)r.miss--}else{r.bad++;r.miss=Math.min(r.miss+1,3)}r.t=Date.now()};
+const DAY=864e5,INT=[0,DAY,3*DAY,7*DAY,21*DAY];
+const mark=(w,ok)=>{S.kw=S.kw||{};const r=S.kw[w.pt]||(S.kw[w.pt]={ok:0,bad:0,miss:0,lvl:0});const now=Date.now();if(ok){r.ok++;if(r.miss>0)r.miss--;if(!r.due||r.due<=now){r.lvl=Math.min((r.lvl||0)+1,4);r.due=now+INT[r.lvl]}}else{r.bad++;r.miss=Math.min(r.miss+1,3);r.lvl=0;r.due=now}r.t=now};
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 const app=document.getElementById("app");
@@ -124,20 +125,23 @@ function home(){
  const next=DAYS.findIndex((d,i)=>!S.done.includes(i));
  app.innerHTML=`<h1>Olá! 👋</h1><p class="mut">Portugal wali Portuguese, zero se. Roz ek din karein: pehle naye lafz sunein, phir practice. Har din mein purane lafz bhi dobara aayenge.</p>
  <div class="stats"><div><b>${S.xp}</b>XP</div><div><b>${S.streak}</b>din lagataar</div><div><b>${S.done.length}/${DAYS.length}</b>din mukammal</div></div>
+ ${(()=>{const n=dueWords().length;return n?`<button class="big" id="due" style="margin-bottom:6px;background:var(--y);color:#13213d">🔁 Aaj dohrane wale lafz: ${n}</button>`:""})()}
  ${!voice?`<div class="fb no">Aap ke phone/computer mein Portugal wali awaaz nahi mili.<small>Awaaz phir bhi aayegi, lekin thori Brazil jaisi ho sakti hai. Behtar awaaz ke liye: iPhone Settings → Accessibility → Spoken Content → Voices → Portuguese (Portugal) "Joana" download karein. Windows mein "Portuguese (Portugal)" voice add karein.</small></div>`:""}
  ${DAYS.map((d,i)=>{const lock=i>0&&!S.done.includes(i-1)&&!S.done.includes(i);const dn=S.done.includes(i);return `<button class="day ${lock?"lock":""} ${dn?"done":""}" data-d="${i}" ${lock?"disabled":""}><span class="n">${dn?"✓":i+1}</span><span><b>Dia ${i+1}: ${esc(d.t)}</b><br><span class="mut">${lock?"Pehle pichla din mukammal karein":dn?"Mukammal. Dobara practice kar sakte hain":"6 naye lafz + practice"}</span></span></button>`}).join("")}
  ${S.done.length?`<button class="big ghost" id="rev" style="margin-top:6px">🔁 Sirf purane lafz dohrayein</button>`:""}
  <p class="note">Awaazein mili: ${esc(("speechSynthesis" in window?speechSynthesis.getVoices().filter(x=>/^pt/i.test(x.lang)).map(x=>x.name+" ("+x.lang+")").join(", "):"")||"koi nahi")}</p><p class="note">"Dia" ka matlab hai "din". Har roz 1 Dia. Ghalat jawab wala sawaal aakhir mein dobara aata hai, jab tak sahi na ho.</p>`;
  app.querySelectorAll(".day").forEach(b=>b.onclick=()=>learn(+b.dataset.d,0));
  const r=document.getElementById("rev");if(r)r.onclick=()=>practice(-1);
+ const du=document.getElementById("due");if(du)du.onclick=()=>practice(-3);
 }
 
 const missWords=()=>allW().filter(w=>{const r=(S.kw||{})[w.pt];return r&&r.miss>0}).sort((a,b)=>S.kw[b.pt].miss-S.kw[a.pt].miss);
+const dueWords=()=>allW().filter(w=>{const r=(S.kw||{})[w.pt];return r&&r.due&&r.due<=Date.now()});
 const knownWords=()=>allW().filter(w=>{const r=(S.kw||{})[w.pt];return r&&r.ok>0});
 function wordRow(w,extra){return `<div class="wl"><button data-say="${esc(w.pt)}" aria-label="Sunein">🔊</button><div class="t"><b>${esc(w.pt)}</b> <span class="s">${esc(w.say)}</span><br>${esc(w.ur)}${extra?`<br><span class="s">${extra}</span>`:""}</div></div>`}
 function bindSay(){app.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say))}
 function words(){onHome=false;delete S.cur;save();const k=knownWords();
- app.innerHTML=`<h1>📚 Mere lafz</h1><p class="mut">Jo lafz aap ne kam se kam ek dafa sahi kiye. Abhi tak: <b>${k.length}</b> / ${allW().length}</p>${k.length?k.map(w=>{const r=S.kw[w.pt];const st=r.ok>=5&&!r.miss?"⭐⭐⭐ pakka yaad":r.ok>=2?"⭐⭐ achha":"⭐ naya";return wordRow(w,st)}).join(""):`<div class="card"><p>Abhi koi lafz nahi. 🏠 Ghar par ja kar Dia 1 shuru karein!</p></div>`}`;bindSay()}
+ app.innerHTML=`<h1>📚 Mere lafz</h1><p class="mut">Jo lafz aap ne kam se kam ek dafa sahi kiye. Abhi tak: <b>${k.length}</b> / ${allW().length}</p>${k.length?k.map(w=>{const r=S.kw[w.pt];const lv=r.lvl||0,dd=r.due?Math.ceil((r.due-Date.now())/DAY):0;const st=(lv>=4?"⭐⭐⭐ pakka yaad":lv>=2?"⭐⭐ achha":"⭐ naya")+" · "+(dd>0?`agli dohrai ${dd} din baad`:"aaj dohrana hai");return wordRow(w,st)}).join(""):`<div class="card"><p>Abhi koi lafz nahi. 🏠 Ghar par ja kar Dia 1 shuru karein!</p></div>`}`;bindSay()}
 function misses(){onHome=false;delete S.cur;save();const m=missWords();
  app.innerHTML=`<h1>❌ Ghaltiyan</h1><p class="mut">Jin lafzon mein ghalti hui. Har sahi jawab se ghalti kam hoti hai, aur pakki ho jaye to lafz yahan se hat jata hai.</p>${m.length?`<button class="big" id="pm" style="margin-bottom:12px">💪 In ki practice karein</button>`+m.map(w=>wordRow(w,"Ghaltiyan: "+"❌".repeat(S.kw[w.pt].miss))).join(""):`<div class="card"><p>Koi ghalti nahi! Shabaash 🎉</p></div>`}`;bindSay();const pm=document.getElementById("pm");if(pm)pm.onclick=()=>practice(-2)}
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{try{speechSynthesis.cancel()}catch(e){}if(typeof rec!=="undefined"&&rec&&recOn)rec.stop();const v=b.dataset.v;if(v==="words")words();else if(v==="miss")misses();else{delete S.cur;save();home()}window.scrollTo(0,0)});
@@ -165,15 +169,15 @@ function learn(d,i){
 
 function makeQ(w,pool){
  const others=shuf(pool.filter(x=>x.pt!==w.pt)).slice(0,3);const opts=shuf([w,...others]);
- const t=["hear","read","hearpt","speak","speak"][Math.floor(Math.random()*5)];
+ const t=["hear","read","hearpt","speak","recall","recall"][Math.floor(Math.random()*6)];
  return {t,w,opts};
 }
 function practice(d){
  onHome=false;S.cur={d,m:"p"};save();
  const pool=allW();
- let words=d>=0?DAYS[d].w.slice():d===-2?missWords().slice(0,8):[];
+ let words=d>=0?DAYS[d].w.slice():d===-2?missWords().slice(0,8):d===-3?shuf(dueWords()).slice(0,10):[];
  const old=DAYS.filter((x,i)=>S.done.includes(i)&&i!==d).flatMap(x=>x.w);
- const rev=d===-2?[]:shuf(old).slice(0,d>=0?4:12);
+ const rev=d<=-2?[]:shuf(old).slice(0,d>=0?4:12);
  let qs=[...shuf(words).map(w=>makeQ(w,pool)),...shuf(words).map(w=>makeQ(w,pool)),...rev.map(w=>makeQ(w,pool))];
  qs=d!==-1?[...qs.slice(0,6),...shuf(qs.slice(6))]:shuf(qs);
  const total=qs.length;let k=0,right=0;
@@ -185,22 +189,23 @@ function practice(d){
   if(q.t==="hear")body=`<p class="q">Suniye: iska matlab kya hai?</p><div class="row"><button class="spk" id="s">🔊</button></div>${voiceBtns}${optsHtml(q.opts.map(o=>o.ur))}`;
   if(q.t==="read")body=`<p class="q">Portuguese mein kaise kahenge?<br><span style="color:var(--blue)">"${esc(w.ur)}"</span></p>${optsHtml(q.opts.map(o=>o.pt))}`;
   if(q.t==="hearpt")body=`<p class="q">Suniye: kaunsa lafz bola gaya?</p><div class="row"><button class="spk" id="s">🔊</button></div>${voiceBtns}${optsHtml(q.opts.map(o=>o.pt))}`;
-  if(q.t==="speak")body=`<p class="q">Bol kar dekhein! 🎤</p><div class="card"><button class="spk" id="s">🔊</button><div class="pt">${esc(w.pt)}</div><div class="say">🗣️ ${esc(w.say)}</div><div class="ur">= ${esc(w.ur)}</div>${voiceBtns}</div>${(D||(SRC&&!micBlocked))?`<button class="mic" id="mic">🎤 Dabayein aur Portuguese bolein</button><p class="mut" id="part"></p>`:`<p class="mut">Sunein aur 3 baar zor se bolein. Phir neeche likh dein.</p>`}<input id="said" data-want="${esc(w.pt)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" lang="pt-PT" placeholder="✍️ Yahan likhein: ${esc(w.pt)}" style="width:100%;font:inherit;font-size:18px;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"><button class="ghost" id="skip" style="width:100%;margin-top:8px">Maine zor se bol liya, aage chalein</button>`;
-  app.innerHTML=head+body+`<div id="fb"></div><button class="big" id="go" ${q.t==="speak"?"":"disabled"}>Check karein</button>`;
+  if(q.t==="speak"||q.t==="recall")body=`${q.t==="recall"?`<p class="q">🤔 Pehle khud sochein, phir 🎤 mein bolein. Portuguese mein kaise kahenge?</p><div class="card"><div class="pt" style="font-size:28px">"${esc(w.ur)}"</div></div>`:`<p class="q">Bol kar dekhein! 🎤</p>`}<div class="card" id="ans" ${q.t==="recall"?'style="display:none;margin-top:10px"':""}><button class="spk" id="s">🔊</button><div class="pt">${esc(w.pt)}</div><div class="say">🗣️ ${esc(w.say)}</div><div class="ur">= ${esc(w.ur)}</div>${voiceBtns}</div>${(D||(SRC&&!micBlocked))?`<button class="mic" id="mic">🎤 Dabayein aur Portuguese bolein</button><p class="mut" id="part"></p>`:`<p class="mut">Sunein aur 3 baar zor se bolein. Phir neeche likh dein.</p>`}<input id="said" data-want="${esc(w.pt)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" lang="pt-PT" placeholder="${q.t==="recall"?"✍️ Ya yahan likhein":"✍️ Yahan likhein: "+esc(w.pt)}" style="width:100%;font:inherit;font-size:18px;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"><button class="ghost" id="skip" style="width:100%;margin-top:8px">${q.t==="recall"?"🤷 Pata nahi, jawab dikhao":"Maine zor se bol liya, aage chalein"}</button>`;
+  app.innerHTML=head+body+`<div id="fb"></div><button class="big" id="go" ${(q.t==="speak"||q.t==="recall")?"":"disabled"}>Check karein</button>`;
   document.getElementById("x").onclick=()=>{delete S.cur;save();home()};
-  const s=document.getElementById("s");if(s){s.onclick=()=>speak(w.pt);if(q.t!=="read")speak(w.pt)}
+  const s=document.getElementById("s");if(s){s.onclick=()=>speak(w.pt);if(q.t!=="read"&&q.t!=="recall")speak(w.pt)}
   bindV(w.pt);
   const mic=document.getElementById("mic");if(mic)mic.onclick=()=>{if(!D){document.getElementById("said").value="";return nativeMic()}if(D.active()){D.stop().catch(()=>{});return}document.getElementById("said").value="";D.start({language:"pt"}).catch(e=>{if(e&&e.code==="unavailable")mic.style.display="none";else if(e&&e.code==="not_granted")mic.style.display="none"})};
-  const sk=document.getElementById("skip");if(sk&&mic)sk.style.display="none";if(sk)sk.onclick=()=>{qs.shift();k++;run()};
+  const reveal=()=>{const an=document.getElementById("ans");if(an)an.style.display=""};
+  const sk=document.getElementById("skip");if(sk&&mic&&q.t!=="recall")sk.style.display="none";if(sk)sk.onclick=()=>{if(q.t==="recall"&&!q.rev){q.rev=1;reveal();mark(w,false);save();if(!q.again)qs.push({t:"speak",w,opts:q.opts,again:1});sk.style.display="none";go.dataset.done=1;go.textContent="Aage chalein →";speak(w.pt);document.getElementById("fb").innerHTML=`<div class="fb no">Koi baat nahi! Yeh hai jawab 👆<small>Sunein aur 3 baar bolein. Yeh sawaal thori dair baad dobara aayega.</small></div>`;return}qs.shift();k++;run()};
   const sd=document.getElementById("said");if(sd)sd.oninput=()=>{if(!go.dataset.done)go.textContent="Check karein"};
   let sel=-1;const ob=[...app.querySelectorAll(".opt")];const go=document.getElementById("go");
   ob.forEach((b,i)=>b.onclick=()=>{if(go.dataset.done)return;sel=i;ob.forEach(x=>x.classList.remove("sel"));b.classList.add("sel");if(q.t==="read")speak(q.opts[i].pt);go.disabled=false});
   go.onclick=()=>{
    if(go.dataset.done){qs.shift();k++;return run()}
-   if(q.t==="speak"){if(D&&D.active())D.stop().catch(()=>{});if(recOn&&rec)rec.stop();const said=document.getElementById("said").value;const sc=match(said,w.pt)?1:0,fb=document.getElementById("fb");
+   if(q.t==="speak"||q.t==="recall"){if(D&&D.active())D.stop().catch(()=>{});if(recOn&&rec)rec.stop();const said=document.getElementById("said").value;const sc=match(said,w.pt)?1:0,fb=document.getElementById("fb");
     if(!said.trim()){fb.innerHTML=`<div class="fb no">Pehle bolein ya likhein.<small>Peela 🎤 button dabayein aur "${esc(w.pt)}" bolein, ya box mein likh dein.</small></div>`;return}
-    if(sc>=.7){mark(w,true);right++;S.xp+=15;go.dataset.done=1;go.textContent="Aage chalein →";fb.innerHTML=`<div class="fb ok">Zabardast! Phone ne sahi suna 🎉<small>Aap ne kaha: "${esc(said)}"</small></div>`;speak(w.pt);save()}
-    else{mark(w,false);save();q.tries=(q.tries||0)+1;if(q.tries>=3&&sk){sk.style.display="";sk.textContent="Abhi mushkil hai, aage chalein →"}fb.innerHTML=`<div class="fb no">Thora sa farq hai. Dobara koshish karein!<small>Phone ne suna: "${esc(said)}"<br>Sahi: <b>${esc(w.pt)}</b> (${esc(w.say)}). Pehle aahista awaaz sunein, phir dobara bolein.</small></div>`;document.getElementById("said").value=""}
+    if(sc>=.7){reveal();mark(w,true);right++;S.xp+=15;go.dataset.done=1;go.textContent="Aage chalein →";fb.innerHTML=`<div class="fb ok">Zabardast! Phone ne sahi suna 🎉<small>Aap ne kaha: "${esc(said)}"</small></div>`;speak(w.pt);save()}
+    else{if(q.t==="recall")reveal();mark(w,false);save();q.tries=(q.tries||0)+1;if(q.tries>=3&&sk){sk.style.display="";sk.textContent="Abhi mushkil hai, aage chalein →"}fb.innerHTML=`<div class="fb no">Thora sa farq hai. Dobara koshish karein!<small>Phone ne suna: "${esc(said)}"<br>Sahi: <b>${esc(w.pt)}</b> (${esc(w.say)}). Pehle aahista awaaz sunein, phir dobara bolein.</small></div>`;document.getElementById("said").value=""}
     return}
    const ok=q.opts[sel].pt===w.pt;go.dataset.done=1;
    ob.forEach((b,i)=>{if(q.opts[i].pt===w.pt)b.classList.add("ok");else if(i===sel)b.classList.add("no")});
@@ -223,7 +228,7 @@ function finish(d,right,total){
  if(d>=0&&!S.done.includes(d))S.done.push(d);
  const t=today();if(S.last!==t){const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();S.streak=S.last===ys?S.streak+1:1;S.last=t}
  save();
- app.innerHTML=`<div class="card" style="margin-top:20px"><div style="font-size:60px">🏆</div><h2>Parabéns, Farooq!</h2><p>(Parabéns = Mubarak ho! 🔊 puh-ruh-BAYNSH)</p><p class="ur">${d>=0?`Dia ${d+1} mukammal.`:d===-2?"Ghaltiyon ki practice mukammal.":"Dohrai mukammal."}</p><div class="stats"><div><b>${S.xp}</b>kul XP</div><div><b>${S.streak}</b>din lagataar</div></div></div>
+ app.innerHTML=`<div class="card" style="margin-top:20px"><div style="font-size:60px">🏆</div><h2>Parabéns!</h2><p>(Parabéns = Mubarak ho! 🔊 puh-ruh-BAYNSH)</p><p class="ur">${d>=0?`Dia ${d+1} mukammal.`:d===-2?"Ghaltiyon ki practice mukammal.":d===-3?"Aaj ki dohrai mukammal! 🔁":"Dohrai mukammal."}</p><div class="stats"><div><b>${S.xp}</b>kul XP</div><div><b>${S.streak}</b>din lagataar</div></div></div>
  <p class="mut">Ab thread mein mujhe likhein "Dia ${d>=0?d+1:""} ho gaya", phir hum chat mein choti si baat-cheet ki practice karenge.</p>
  <button class="big" id="h">Wapas shuru par</button>`;
  speak("Parabéns!");document.getElementById("h").onclick=home;
