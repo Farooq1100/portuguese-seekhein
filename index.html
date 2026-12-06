@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portuguese Seekhein</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, patient, encouraging teacher for an absolute beginner
+   IDEA: Lisbon azulejo tile: each word is a blue-and-white tile you collect
+   PICTURE: the big current card with a large speaker button is the picture
+   COLOUR and TYPE: azulejo cobalt #1d4fa8 on white, support sky #e8f0ff, accent tram yellow #f5c400; Nunito
+   LAYOUT: one centred column, max 560px, big tap targets, progress bar on top */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1526);--ink:light-dark(#13213d,#eef3ff);--blue:light-dark(#1d4fa8,#7aa6ff);--sky:light-dark(#e8f0ff,#16264a);--y:#f5c400;--ok:light-dark(#1f8a4c,#5fd08f);--bad:light-dark(#c0392b,#ff8a7a);--line:light-dark(#d5e0f5,#2a3d66);--mut:light-dark(#5a6a8a,#a9b6d3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.tiles{height:18px;background:repeating-conic-gradient(var(--blue) 0 25%,var(--sky) 0 50%) 0 0/18px 18px}
+main{max-width:560px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:32px;line-height:1.1;margin:8px 0 4px}
+h2{font-size:24px;line-height:1.15;margin:0 0 8px}
+.mut{color:var(--mut);font-size:15px}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:48px;padding:12px 18px;font-weight:700}
+button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.big{width:100%;background:var(--blue);color:#fff;font-size:19px;box-shadow:0 4px 0 light-dark(#123a80,#3d6bc4)}
+.big:active{transform:translateY(3px);box-shadow:none}
+.big[disabled]{opacity:.4;cursor:default}
+.ghost{background:var(--sky);color:var(--blue)}
+.day{display:flex;align-items:center;gap:14px;border:2px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;background:var(--bg);width:100%;text-align:start;color:var(--ink)}
+.day b{font-size:19px}.day .n{flex:none;width:52px;height:52px;border-radius:14px;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:22px}
+.day.lock{opacity:.45}.day.done .n{background:var(--ok)}
+.stats{display:flex;gap:10px;margin:14px 0}.stats div{flex:1;background:var(--sky);border-radius:16px;padding:10px 12px}.stats b{display:block;font-size:22px;color:var(--blue)}
+.bar{height:14px;background:var(--sky);border-radius:9px;overflow:hidden;margin:6px 0 18px}.bar i{display:block;height:100%;background:var(--y);width:0;transition:width .3s}
+.card{border:2px solid var(--line);border-radius:24px;padding:22px 18px;text-align:center;background:linear-gradient(var(--sky),var(--bg) 60%)}
+.pt{font-size:40px;font-weight:800;color:var(--blue);line-height:1.1;margin:10px 0 4px}
+.say{font-size:22px;font-weight:700;letter-spacing:.5px}
+.ur{font-size:19px;margin-top:8px}
+.use{background:var(--bg);border-radius:14px;padding:10px 12px;margin-top:14px;font-size:15px;text-align:start}
+.spk{width:86px;height:86px;border-radius:50%;background:var(--y);color:#13213d;font-size:34px;margin:6px auto 0;display:grid;place-items:center;box-shadow:0 5px 0 #b38f00}
+.spk:active{transform:translateY(4px);box-shadow:none}
+.row{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.opts{display:grid;gap:10px;margin:16px 0}
+.opt{background:var(--bg);color:var(--ink);border:2px solid var(--line);text-align:start;font-size:19px;box-shadow:0 3px 0 var(--line)}
+.opt.sel{border-color:var(--blue);background:var(--sky)}
+.opt.ok{border-color:var(--ok);color:var(--ok)}.opt.no{border-color:var(--bad);color:var(--bad)}
+.vb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.vb button{min-height:48px;padding:10px 8px;font-size:15px}
+.mic{width:100%;background:var(--y);color:#13213d;font-size:19px;min-height:60px;margin:8px 0;box-shadow:0 4px 0 #b38f00}.mic.rec{background:var(--bad);color:#fff;box-shadow:none}
+.q{font-size:21px;font-weight:700;margin:4px 0 10px}
+.fb{border-radius:18px;padding:14px 16px;margin:12px 0;font-weight:700}
+.fb.ok{background:light-dark(#e3f6ea,#123322);color:var(--ok)}.fb.no{background:light-dark(#fdecea,#3a1714);color:var(--bad)}
+.fb small{display:block;font-weight:500;color:var(--ink);font-size:16px}
+.note{font-size:14px;color:var(--mut);margin-top:16px}
+.top{display:flex;align-items:center;gap:10px}.top .bar{flex:1;margin:0}.x{background:none;color:var(--mut);min-height:44px;padding:8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="tiles"></div>
+<main id="app"><h1>Portuguese Seekhein</h1><p class="mut">Load ho raha hai…</p></main>
+<div class="tiles"></div>
+<script>
+{
+const DAYS=[
+ {t:"Salaam aur shukriya",w:[
+  {pt:"Olá",say:"oh-LAA",ur:"Hello / Salaam",use:"Kisi se bhi mil kar: \"Olá!\""},
+  {pt:"Bom dia",say:"bon DEE-uh",ur:"Subah bakhair (dopehar 12 baje tak)",use:"Subah dukaan mein: \"Bom dia!\""},
+  {pt:"Boa tarde",say:"BOH-uh TAARD",ur:"Dopehar / shaam ka salaam (12 baje ke baad)",use:"Dopehar ko office mein: \"Boa tarde!\""},
+  {pt:"Boa noite",say:"BOH-uh NOYT",ur:"Raat ka salaam / Shab bakhair",use:"Raat ko: \"Boa noite!\""},
+  {pt:"Obrigado",say:"oh-bree-GAA-doo",ur:"Shukriya (mard kehte hain)",use:"Koi madad kare: \"Obrigado!\""},
+  {pt:"Adeus",say:"uh-DAY-oosh",ur:"Khuda hafiz",use:"Jaate waqt: \"Adeus!\""}]},
+ {t:"Haan, nahi, maafi",w:[
+  {pt:"Sim",say:"seen (naak se)",ur:"Haan",use:"\"Sim, obrigado.\" = Haan, shukriya."},
+  {pt:"Não",say:"naaun (naak se)",ur:"Nahi",use:"\"Não, obrigado.\" = Nahi, shukriya."},
+  {pt:"Por favor",say:"poor fuh-VOR",ur:"Meharbani se / please",use:"\"Um café, por favor.\" = Ek coffee, please."},
+  {pt:"Desculpe",say:"dish-KOOLP",ur:"Maaf kijiye / excuse me",use:"Kisi ka raasta rokna ho: \"Desculpe!\""},
+  {pt:"Não percebo",say:"naaun per-SAY-boo",ur:"Mujhe samajh nahi aaya",use:"Portugal mein yehi kehte hain (Brazil wala \"não entendo\" nahi)."},
+  {pt:"Mais devagar, por favor",say:"maish duh-vuh-GAAR, poor fuh-VOR",ur:"Thora aahista boliye, please",use:"Jab koi tez bole."}]},
+ {t:"Apna taaruf",w:[
+  {pt:"Chamo-me Farooq",say:"SHAA-moo-muh Farooq",ur:"Mera naam Farooq hai",use:"Portugal mein \"-me\" baad mein aata hai."},
+  {pt:"Sou do Paquistão",say:"soh doo puh-kish-TAAUN",ur:"Main Pakistan se hoon",use:"\"De onde é?\" (aap kahan se hain?) ka jawab."},
+  {pt:"Muito prazer",say:"MWEEN-too pruh-ZAIR",ur:"Aap se mil kar khushi hui",use:"Haath milate waqt."},
+  {pt:"Como está?",say:"KOH-moo ish-TAA",ur:"Aap kaise hain? (izzat se)",use:"Kisi bare ya ajnabi se."},
+  {pt:"Estou bem, obrigado",say:"ish-TOH bayn, oh-bree-GAA-doo",ur:"Main theek hoon, shukriya",use:"\"Como está?\" ka jawab."},
+  {pt:"Falo um pouco de português",say:"FAA-loo oon POH-koo duh poor-too-GAYSH",ur:"Main thori si Portuguese bolta hoon",use:"Logon ko batayein, woh aahista bolenge."}]}
+];
+const K="ptlearn1";let S={done:[],xp:0,streak:0,last:""};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+const app=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let voice=null,vF=null,vM=null;
+const MALE=/duarte|cristiano|male|homem|masc/i,FEM=/joana|catarina|raquel|fernanda|helia|female|mulher|fem/i;
+const pickVoice=()=>{const v=speechSynthesis.getVoices().filter(x=>/pt[-_]PT/i.test(x.lang));voice=v[0]||null;vM=v.find(x=>MALE.test(x.name))||null;vF=v.find(x=>FEM.test(x.name))||v.find(x=>x!==vM)||null;return voice};
+let onHome=false,D=null;
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,recOn=false,micBlocked=false;
+const micUI=on=>{const b=document.getElementById("mic");if(!b)return;b.classList.toggle("rec",on);b.textContent=on?"⏹️ Bas, ruk jao":"🎤 Dabayein aur Portuguese bolein"};
+function nativeMic(){
+ if(recOn&&rec){rec.stop();return}
+ rec=new SRC();rec.lang="pt-PT";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=3;
+ rec.onresult=e=>{let fin="",part="";for(const r of e.results){if(r.isFinal){let best=r[0].transcript;const want=document.getElementById("said")?.dataset.want||"";let bs=-1;for(const a of r){const v=sim(norm(a.transcript),norm(want));if(v>bs){bs=v;best=a.transcript}}fin+=best}else part+=r[0].transcript}
+  const p=document.getElementById("part");if(p)p.textContent=part;const i=document.getElementById("said");if(i&&fin){i.value=fin.trim();i.dispatchEvent(new Event("input"));document.getElementById("go")?.click()}};
+ rec.onstart=()=>{recOn=true;micUI(true)};rec.onend=()=>{recOn=false;micUI(false)};
+ rec.onerror=e=>{recOn=false;micUI(false);const bl=e.error==="not-allowed"||e.error==="service-not-allowed";const p=document.getElementById("part");if(p)p.textContent=bl?"Is jagah mic band hai. Zor se bolein, phir neeche likh dein ya aage chalein.":"Awaaz saaf nahi aayi, dobara dabayein.";const m=document.getElementById("mic");if(bl){micBlocked=true;if(m)m.style.display="none"}};
+ try{rec.start()}catch(e){}
+}
+try{if(window.claude&&claude.use)claude.use("dictation").then(x=>{D=x;if(D){D.onPartial(({text})=>{const p=document.getElementById("part");if(p)p.textContent=text});D.onFinal(({text})=>{const i=document.getElementById("said");if(i){i.value=(i.value+text).trimStart();i.dispatchEvent(new Event("input"))}});D.onState(({state,reason})=>{const b=document.getElementById("mic");if(!b)return;const on=state!=="idle";b.classList.toggle("rec",on);b.textContent=on?"⏹️ Bas, ruk jao":"🎤 Dabayein aur Portuguese bolein";if(reason==="unavailable"||reason==="not_granted")b.style.display="none"})}}).catch(()=>{})}catch(e){}
+if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=()=>{const had=!!voice;pickVoice();if(onHome&&had!==!!voice)home()};setTimeout(()=>{pickVoice();if(onHome)home()},1200)}
+function speak(t,slow,g){if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace("Farooq","Faruk"));u.lang="pt-PT";
+ const m=g==="m";const v=m?(vM||voice):(vF||voice);if(v)u.voice=v;
+ u.pitch=m?(vM?1:0.1):(vF?1:1.2);u.rate=slow?.5:(m&&!vM?.85:.95);speechSynthesis.speak(u)}
+const voiceBtns=`<div class="vb"><button class="ghost" data-g="m" data-s="0">👨 Mard · tez</button><button class="ghost" data-g="m" data-s="1">👨 Mard · aahista</button><button class="ghost" data-g="f" data-s="0">👩 Aurat · tez</button><button class="ghost" data-g="f" data-s="1">👩 Aurat · aahista</button></div>`;
+const bindV=t=>app.querySelectorAll(".vb button").forEach(b=>b.onclick=()=>speak(t,b.dataset.s==="1",b.dataset.g));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const allW=()=>DAYS.flatMap(d=>d.w);
+
+function home(){
+ onHome=true;
+ const next=DAYS.findIndex((d,i)=>!S.done.includes(i));
+ app.innerHTML=`<h1>Olá! 👋</h1><p class="mut">Portugal wali Portuguese, zero se. Roz ek din karein: pehle naye lafz sunein, phir practice. Har din mein purane lafz bhi dobara aayenge.</p>
+ <div class="stats"><div><b>${S.xp}</b>XP</div><div><b>${S.streak}</b>din lagataar</div><div><b>${S.done.length}/${DAYS.length}</b>din mukammal</div></div>
+ ${!voice?`<div class="fb no">Aap ke phone/computer mein Portugal wali awaaz nahi mili.<small>Awaaz phir bhi aayegi, lekin thori Brazil jaisi ho sakti hai. Behtar awaaz ke liye: iPhone Settings → Accessibility → Spoken Content → Voices → Portuguese (Portugal) "Joana" download karein. Windows mein "Portuguese (Portugal)" voice add karein.</small></div>`:""}
+ ${DAYS.map((d,i)=>{const lock=i>0&&!S.done.includes(i-1)&&!S.done.includes(i);const dn=S.done.includes(i);return `<button class="day ${lock?"lock":""} ${dn?"done":""}" data-d="${i}" ${lock?"disabled":""}><span class="n">${dn?"✓":i+1}</span><span><b>Dia ${i+1}: ${esc(d.t)}</b><br><span class="mut">${lock?"Pehle pichla din mukammal karein":dn?"Mukammal. Dobara practice kar sakte hain":"6 naye lafz + practice"}</span></span></button>`}).join("")}
+ ${S.done.length?`<button class="big ghost" id="rev" style="margin-top:6px">🔁 Sirf purane lafz dohrayein</button>`:""}
+ <p class="note">Awaazein mili: ${esc(("speechSynthesis" in window?speechSynthesis.getVoices().filter(x=>/^pt/i.test(x.lang)).map(x=>x.name+" ("+x.lang+")").join(", "):"")||"koi nahi")}</p><p class="note">"Dia" ka matlab hai "din". Har roz 1 Dia. Ghalat jawab wala sawaal aakhir mein dobara aata hai, jab tak sahi na ho.</p>`;
+ app.querySelectorAll(".day").forEach(b=>b.onclick=()=>learn(+b.dataset.d,0));
+ const r=document.getElementById("rev");if(r)r.onclick=()=>practice(-1);
+}
+
+function learn(d,i){
+ onHome=false;S.cur={d,m:"l",i};save();
+ const w=DAYS[d].w[i],n=DAYS[d].w.length;
+ app.innerHTML=`<div class="top"><button class="x" id="x">✕</button><div class="bar"><i style="width:${(i/n)*50}%"></i></div></div>
+ <p class="mut">Naya lafz ${i+1} / ${n}. Har button daba kar sunein (mard, aurat, tez, aahista). Phir 3 baar zor se bolein.</p>
+ <div class="card"><button class="spk" id="s" aria-label="Sunein">🔊</button>
+ <div class="pt">${esc(w.pt)}</div><div class="say">🗣️ ${esc(w.say)}</div><div class="ur">= ${esc(w.ur)}</div>
+ ${voiceBtns}
+ <div class="use">💡 ${esc(w.use)}</div></div>
+ <div style="margin-top:18px"><button class="big" id="nx">Maine 3 baar bol liya ✓</button></div>`;
+ document.getElementById("x").onclick=()=>{delete S.cur;save();home()};
+ document.getElementById("s").onclick=()=>speak(w.pt);
+ bindV(w.pt);
+ document.getElementById("nx").onclick=()=>i+1<n?learn(d,i+1):practice(d);
+ speak(w.pt);
+}
+
+function makeQ(w,pool){
+ const others=shuf(pool.filter(x=>x.pt!==w.pt)).slice(0,3);const opts=shuf([w,...others]);
+ const t=["hear","read","hearpt","speak","speak"][Math.floor(Math.random()*5)];
+ return {t,w,opts};
+}
+function practice(d){
+ onHome=false;S.cur={d,m:"p"};save();
+ const pool=allW();
+ let words=d>=0?DAYS[d].w.slice():[];
+ const old=DAYS.filter((x,i)=>S.done.includes(i)&&i!==d).flatMap(x=>x.w);
+ const rev=shuf(old).slice(0,d>=0?4:12);
+ let qs=[...shuf(words).map(w=>makeQ(w,pool)),...shuf(words).map(w=>makeQ(w,pool)),...rev.map(w=>makeQ(w,pool))];
+ qs=d>=0?[...qs.slice(0,6),...shuf(qs.slice(6))]:shuf(qs);
+ const total=qs.length;let k=0,right=0;
+ const run=()=>{
+  if(!qs.length)return finish(d,right,total);
+  const q=qs[0],w=q.w;
+  const head=`<div class="top"><button class="x" id="x">✕</button><div class="bar"><i style="width:${(d>=0?50:0)+(k/(total+k-right||1))*(d>=0?50:100)}%"></i></div></div>`;
+  let body="";
+  if(q.t==="hear")body=`<p class="q">Suniye: iska matlab kya hai?</p><div class="row"><button class="spk" id="s">🔊</button></div>${voiceBtns}${optsHtml(q.opts.map(o=>o.ur))}`;
+  if(q.t==="read")body=`<p class="q">Portuguese mein kaise kahenge?<br><span style="color:var(--blue)">"${esc(w.ur)}"</span></p>${optsHtml(q.opts.map(o=>o.pt))}`;
+  if(q.t==="hearpt")body=`<p class="q">Suniye: kaunsa lafz bola gaya?</p><div class="row"><button class="spk" id="s">🔊</button></div>${voiceBtns}${optsHtml(q.opts.map(o=>o.pt))}`;
+  if(q.t==="speak")body=`<p class="q">Bol kar dekhein! 🎤</p><div class="card"><button class="spk" id="s">🔊</button><div class="pt">${esc(w.pt)}</div><div class="say">🗣️ ${esc(w.say)}</div><div class="ur">= ${esc(w.ur)}</div>${voiceBtns}</div>${(D||(SRC&&!micBlocked))?`<button class="mic" id="mic">🎤 Dabayein aur Portuguese bolein</button><p class="mut" id="part"></p>`:`<p class="mut">Sunein aur 3 baar zor se bolein. Phir neeche likh dein.</p>`}<input id="said" data-want="${esc(w.pt)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" lang="pt-PT" placeholder="✍️ Yahan likhein: ${esc(w.pt)}" style="width:100%;font:inherit;font-size:18px;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"><button class="ghost" id="skip" style="width:100%;margin-top:8px">Maine zor se bol liya, aage chalein</button>`;
+  app.innerHTML=head+body+`<div id="fb"></div><button class="big" id="go" ${q.t==="speak"?"":"disabled"}>Check karein</button>`;
+  document.getElementById("x").onclick=()=>{delete S.cur;save();home()};
+  const s=document.getElementById("s");if(s){s.onclick=()=>speak(w.pt);if(q.t!=="read")speak(w.pt)}
+  bindV(w.pt);
+  const mic=document.getElementById("mic");if(mic)mic.onclick=()=>{if(!D){document.getElementById("said").value="";return nativeMic()}if(D.active()){D.stop().catch(()=>{});return}document.getElementById("said").value="";D.start({language:"pt"}).catch(e=>{if(e&&e.code==="unavailable")mic.style.display="none";else if(e&&e.code==="not_granted")mic.style.display="none"})};
+  const sk=document.getElementById("skip");if(sk)sk.onclick=()=>{qs.shift();k++;run()};
+  const sd=document.getElementById("said");if(sd)sd.oninput=()=>{if(!go.dataset.done)go.textContent="Check karein"};
+  let sel=-1;const ob=[...app.querySelectorAll(".opt")];const go=document.getElementById("go");
+  ob.forEach((b,i)=>b.onclick=()=>{if(go.dataset.done)return;sel=i;ob.forEach(x=>x.classList.remove("sel"));b.classList.add("sel");if(q.t==="read")speak(q.opts[i].pt);go.disabled=false});
+  go.onclick=()=>{
+   if(go.dataset.done){qs.shift();k++;return run()}
+   if(q.t==="speak"){if(D&&D.active())D.stop().catch(()=>{});if(recOn&&rec)rec.stop();const said=document.getElementById("said").value;const sc=sim(norm(said),norm(w.pt)),fb=document.getElementById("fb");
+    if(!said.trim()){fb.innerHTML=`<div class="fb no">Pehle bolein ya likhein.<small>Peela 🎤 button dabayein aur "${esc(w.pt)}" bolein, ya box mein likh dein.</small></div>`;return}
+    if(sc>=.7){right++;S.xp+=15;go.dataset.done=1;go.textContent="Aage chalein →";fb.innerHTML=`<div class="fb ok">Zabardast! Phone ne sahi suna 🎉<small>Aap ne kaha: "${esc(said)}"</small></div>`;speak(w.pt);save()}
+    else{fb.innerHTML=`<div class="fb no">Thora sa farq hai. Dobara koshish karein!<small>Phone ne suna: "${esc(said)}"<br>Sahi: <b>${esc(w.pt)}</b> (${esc(w.say)}). Pehle aahista awaaz sunein, phir dobara bolein.</small></div>`;document.getElementById("said").value=""}
+    return}
+   const ok=q.opts[sel].pt===w.pt;go.dataset.done=1;
+   ob.forEach((b,i)=>{if(q.opts[i].pt===w.pt)b.classList.add("ok");else if(i===sel)b.classList.add("no")});
+   const fb=document.getElementById("fb");
+   if(ok){right++;S.xp+=10;fb.innerHTML=`<div class="fb ok">Shabaash! Bilkul sahi 🎉<small>${esc(w.pt)} = ${esc(w.ur)}</small></div>`}
+   else{qs.push(makeQ(w,pool));fb.innerHTML=`<div class="fb no">Koi baat nahi! Sahi jawab:<small><b>${esc(w.pt)}</b> (${esc(w.say)}) = ${esc(w.ur)}<br>Ise 3 baar bolein. Yeh sawaal baad mein dobara aayega.</small></div>`}
+   speak(w.pt);go.textContent="Aage chalein →";save();
+  };
+ };
+ run();
+}
+const norm=t=>String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/farooq|faruk|faruq|farouk/g,"farooq").replace(/[^a-z ]/g,"").replace(/\s+/g," ").trim();
+function sim(a,b){if(!a||!b)return 0;const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return 1-d[m][n]/Math.max(m,n)}
+const optsHtml=a=>`<div class="opts">${a.map(t=>`<button class="opt">${esc(t)}</button>`).join("")}</div>`;
+
+function finish(d,right,total){
+ onHome=false;delete S.cur;
+ if(d>=0&&!S.done.includes(d))S.done.push(d);
+ const t=today();if(S.last!==t){const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();S.streak=S.last===ys?S.streak+1:1;S.last=t}
+ save();
+ app.innerHTML=`<div class="card" style="margin-top:20px"><div style="font-size:60px">🏆</div><h2>Parabéns, Farooq!</h2><p>(Parabéns = Mubarak ho! 🔊 puh-ruh-BAYNSH)</p><p class="ur">${d>=0?`Dia ${d+1} mukammal.`:"Dohrai mukammal."}</p><div class="stats"><div><b>${S.xp}</b>kul XP</div><div><b>${S.streak}</b>din lagataar</div></div></div>
+ <p class="mut">Ab thread mein mujhe likhein "Dia ${d>=0?d+1:""} ho gaya", phir hum chat mein choti si baat-cheet ki practice karenge.</p>
+ <button class="big" id="h">Wapas shuru par</button>`;
+ speak("Parabéns!");document.getElementById("h").onclick=home;
+}
+const c=S.cur;if(c&&(c.d===-1||DAYS[c.d])){if(c.m==="l"&&DAYS[c.d]&&DAYS[c.d].w[c.i])learn(c.d,c.i);else practice(c.d)}else home();
+}
+</script>
+</body>
+</html>
