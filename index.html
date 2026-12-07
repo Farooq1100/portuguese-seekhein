@@ -58,12 +58,35 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .fb small{display:block;font-weight:500;color:var(--ink);font-size:16px}
 .note{font-size:14px;color:var(--mut);margin-top:16px}
 .top{display:flex;align-items:center;gap:10px}.top .bar{flex:1;margin:0}.x{background:none;color:var(--mut);min-height:44px;padding:8px}
+
+.path{position:relative;padding:8px 0 4px}
+.node{border:0!important;display:flex;flex-direction:column;align-items:center;gap:4px;width:150px;margin:6px 0;background:none;color:var(--ink);padding:0;min-height:0;font-weight:700;font-size:14px;line-height:1.2;text-align:center}
+.node .c{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:var(--blue);color:#fff;box-shadow:0 7px 0 light-dark(#123a80,#3d6bc4)}
+.node.done .c{background:var(--y);color:#13213d;box-shadow:0 7px 0 #b38f00}
+.node.lock .c{background:light-dark(#d9dee8,#2a3550);color:var(--mut);box-shadow:0 7px 0 light-dark(#b9c0cf,#1b2440)}
+.node.cur .c{width:92px;height:92px;outline:6px solid light-dark(#cfe0ff,#24407a);animation:bob 1.6s ease-in-out infinite}
+.node.chest .c{background:none;box-shadow:none;font-size:52px}
+.node:active .c{transform:translateY(5px);box-shadow:none}
+.bub{background:var(--y);color:#13213d;border-radius:12px;padding:4px 12px;font-size:15px;font-weight:800;margin-bottom:6px}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.qst{border:2px solid var(--line);border-radius:20px;padding:12px 14px;margin:12px 0}
+.qr{display:flex;align-items:center;gap:10px;padding:6px 0}.qr .t{flex:1;font-size:15px}.qr .bar{height:12px;margin:4px 0 0}.qr .bar i{background:var(--ok)}
+.hub{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.hub button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:120px;background:var(--sky);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);font-size:16px}
+.hub button span{font-size:40px}.hub button small{color:var(--mut);font-weight:500;font-size:13px}
+.kt{border:2px solid var(--line);border-radius:20px;margin:12px 0;overflow:hidden}.kt summary{padding:14px 16px;font-weight:800;font-size:18px;cursor:pointer;background:var(--sky);list-style:none}
+.kt .in{padding:4px 16px 12px}.tip{background:light-dark(#fff7d6,#2a2410);border-radius:14px;padding:10px 12px;margin:10px 0;font-size:15px;line-height:1.6}
+.foot.show{position:fixed;left:0;right:0;bottom:0;z-index:7;padding:14px 16px calc(16px + env(safe-area-inset-bottom));border-top:2px solid var(--line)}
+.foot.show.ok{background:light-dark(#d7f5e3,#123322)}.foot.show.no{background:light-dark(#fde3e0,#3a1714)}
+.foot.show .fb{background:none;margin:0 0 10px;padding:0;font-size:22px}
+.foot.show.ok #go{background:var(--ok);box-shadow:0 4px 0 light-dark(#16663a,#2f8a58)}.foot.show.no #go{background:var(--bad);box-shadow:0 4px 0 light-dark(#8e2a22,#a33)}
+body.sheet main{padding-bottom:240px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="tiles"></div>
-<nav class="nav"><button data-v="home">🏠<span>Ghar</span></button><button data-v="cards">🃏<span>Cards</span></button><button data-v="words">📚<span>Mere lafz</span></button><button data-v="miss">❌<span>Ghaltiyan</span></button></nav>
+<nav class="nav"><button data-v="home">🏠<span>Ghar</span></button><button data-v="prac">💪<span>Practice</span></button><button data-v="book">📖<span>Kitaab</span></button><button data-v="words">📚<span>Mere lafz</span></button></nav>
 <main id="app"><h1>Portuguese Seekhein</h1><p class="mut">Load ho raha hai…</p></main>
 <div class="tiles"></div>
 <script>
@@ -105,6 +128,7 @@ const DAYS=[
   {pt:"dez",pic:"🔟👐",say:"desh",why:["s"],ur:"das (10)",use:"\"Dez euros\" = das euro."},
   {pt:"Um café, por favor",pic:"☕🙂",parts:[["Um café","ek coffee","oon ka-FE"],["por favor","please","pur fvor"]],say:"oon ka-FE, pur fvor",why:["m","sw"],ur:"Ek coffee dein, please",use:"Portugal mein \"café\" = chhoti kaali coffee (espresso)."}]}
 ];
+const TIPS=["<b>Bom</b> aur <b>Boa</b> dono ka matlab \"achha\". <b>dia</b> mard lafz hai → <b>Bom</b> dia. <b>tarde</b> aur <b>noite</b> aurat lafz hain → <b>Boa</b> tarde, <b>Boa</b> noite.<br>Mard <b>Obrigado</b> kehta hai, aurat <b>Obrigada</b>.", "Kisi bhi baat se pehle <b>Não</b> laga dein to \"nahi\" ban jata hai: percebo = main samajhta hoon → <b>Não</b> percebo = main nahi samajhta.<br><b>Mais</b> = zyada: mais devagar = zyada aahista.", "<b>Sou</b> aur <b>Estou</b> dono = \"main hoon\".<br><b>Sou</b> = pakki pehchaan (naam, mulk): Sou do Paquistão.<br><b>Estou</b> = abhi ki haalat: Estou bem (abhi theek hoon).", "<b>um</b> = ek (mard cheez: um café), <b>uma</b> = ek (aurat cheez: uma água).<br><b>dois</b> = do (mard), <b>duas</b> = do (aurat). Abhi sirf um aur dois kaafi hain.", "Ek se zyada cheez ho to aakhir mein <b>-s</b>: café → dois caf<b>és</b>, euro → dez euro<b>s</b>.<br><b>e</b> (ee) = aur, <b>ou</b> (o) = ya: Um café <b>ou</b> um chá? = Ek coffee ya ek chai?"];
 const RULES={"qu": "🔸 <b>qua</b> = <b>kwa</b>. (quatro = kwaatru, quanto = kwantu)", "c": "🔸 <b>c</b> agar <b>e</b> ya <b>i</b> se pehle aaye to <b>s</b>. (cinco = seenku). Baqi jagah c = k (café = kafe)", "m": "🔸 Aakhir ka <b>m</b> bola nahi jata. Sirf naak se halki si <b>n</b> nikalti hai. (Sim = seen, Bom = bon, bem = bain, um = oon)", "ao": "🔸 <b>ão</b> = naak se <b>aaun</b>. Jaise Urdu ka \"jaaun\" naak se bolein. (Não = naaun, Paquistão = pakishtaaun)", "s": "🔸 Aakhir ka <b>s</b> = <b>sh</b>. (Adeus = adeush, Mais = maish, português = purtugesh)", "o": "🔸 Aakhir ka <b>o</b> = <b>u</b>. (obrigado = obrigaadu, Como = komu, pouco = poku)", "e": "🔸 Aakhir ka <b>e</b> taqreeban khamosh hota hai. (tarde = taard, noite = noit, desculpe = dishkulp)", "sw": "🔸 Beech ke halke <b>e/o</b> nigal liye jate hain. Portugal wale tez bolte hain. (favor = fvor, devagar = dvagar, por = pur)", "ch": "🔸 <b>ch</b> = <b>sh</b>. (Chamo = shaamu)", "des": "🔸 <b>s</b> agar kisi aur harf se pehle aaye to bhi <b>sh</b>. (desculpe = dishkulp, está = ishtaa)", "h": "🔸 <b>h</b> khamosh hai, aur <b>á</b> ka nishaan batata hai ke zor yahan hai. (Olá = o-LAA)", "pt": "🔸 Zor (bold capital) wale hisse par awaaz oonchi karein. Baqi halka aur tez."};
 const AI_URL="https://claude.ai/code/project/chan_01YN4DWfxJwL3A7pCyu3azVh?thread=cmsg_01YN4DWfxJwL3A7pCyu3azVhRJQxDKwgNDEXeD3YxZzYCV";
 const K="ptlearn1";let S={done:[],xp:0,streak:0,last:"",kw:{}};
@@ -177,20 +201,41 @@ function openDay(d){const p=S.pos&&S.pos[d];if(!p||!DAYS[d])return learn(d,0);
  document.getElementById("go2").onclick=()=>{delete S.pos[d];save();practice(d)};
  document.getElementById("goh").onclick=()=>home();
  window.scrollTo(0,0)}
+function qd(){const t=today();if(!S.q||S.q.day!==t)S.q={day:t,xp0:S.xp,sp:0,les:0,got:0};return S.q}
+const QUESTS=()=>{const q=qd();return [["⚡ 30 XP kamayein",Math.min(S.xp-q.xp0,30),30],["🎤 5 lafz mic se sahi bolein",Math.min(q.sp,5),5],["🎯 1 sabaq 90% ya zyada se",Math.min(q.les,1),1]]};
+function questCard(){const Q=QUESTS(),all=Q.every(x=>x[1]>=x[2]),q=qd();if(all&&!q.got){q.got=1;S.xp+=20;save()}
+ return `<div class="qst"><b>✅ Aaj ke quests</b>${all?` <span class="mut">🎁 Sab mukammal! +20 XP mila</span>`:""}${Q.map(x=>`<div class="qr"><div class="t">${x[0]}<div class="bar"><i style="width:${x[1]/x[2]*100}%"></i></div></div><b>${x[1]>=x[2]?"✅":x[1]+"/"+x[2]}</b></div>`).join("")}</div>`}
+function pathMap(){const cur=DAYS.findIndex((d,i)=>!S.done.includes(i));S.chest=S.chest||[];let h="",k=0;const off=[0,60,90,60,0,-60,-90,-60];
+ DAYS.forEach((d,i)=>{const lock=i>0&&!S.done.includes(i-1)&&!S.done.includes(i),dn=S.done.includes(i),isc=i===cur;
+  h+=`<div style="display:flex;justify-content:center;transform:translateX(${off[k++%8]}px)"><button class="node day ${dn?"done":""} ${lock?"lock":""} ${isc?"cur":""}" data-d="${i}" ${lock?"disabled":""}>${isc?`<span class="bub">${S.pos&&S.pos[i]?"JAARI RAKHEIN":"SHURU"}</span>`:""}<span class="c">${dn?"✓":lock?"🔒":"★"}</span>Dia ${i+1}<br><span class="mut" style="font-weight:500">${esc(d.t)}</span></button></div>`;
+  if(i%2===1){const can=S.done.includes(i),op=S.chest.includes(i);h+=`<div style="display:flex;justify-content:center;transform:translateX(${off[k++%8]}px)"><button class="node chest ${can&&!op?"":"lock"}" data-ch="${i}" ${can&&!op?"":"disabled"}><span class="c">${op?"📭":"🎁"}</span>${op?"Khul gaya":can?"Kholein!":"Inaam"}</button></div>`}});
+ return `<div class="path">${h}</div>`}
+function bindChest(){app.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{const i=+b.dataset.ch;if(S.chest.includes(i))return;S.chest.push(i);S.xp+=25;save();b.querySelector(".c").textContent="🎉";setTimeout(home,900)})}
+function hub(){onHome=false;delete S.cur;save();const m=missWords().length,du=dueWords().length,kn=knownWords().length;
+ app.innerHTML=`<h1>💪 Practice</h1><p class="mut">Jo seekha hai use pakka karein. Har roz thori si practice sab se behtar hai.</p>
+ <div class="hub"><button data-p="-3"><span>🔁</span>Dohrai<small>${du} lafz aaj dohrane hain</small></button><button data-p="-2"><span>❌</span>Ghaltiyan<small>${m} lafz</small></button>
+ <button data-p="-4"><span>🎧</span>Sirf sunein<small>Kaan tez karein</small></button><button data-p="-5"><span>🎤</span>Sirf bolein<small>Zabaan tez karein</small></button>
+ <button data-p="cards"><span>🃏</span>Tasveer cards<small>Dekh kar yaad karein</small></button><button data-p="-1"><span>🔀</span>Sab mila kar<small>${kn} seekhe hue lafz</small></button></div>`;
+ app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const v=b.dataset.p;if(v==="cards")return cards();if(v==="-2")return misses();const n=+v;if(n===-3&&!du)return alert0("Aaj dohrane ke liye koi lafz nahi. Shabaash! 🎉");if(n<=-4&&!kn&&!S.done.length)return alert0("Pehle Dia 1 karein.");practice(n)});window.scrollTo(0,0)}
+function alert0(t){const p=document.createElement("div");p.className="fb ok";p.textContent=t;app.appendChild(p);setTimeout(()=>p.remove(),2500)}
+function book(){onHome=false;delete S.cur;save();
+ app.innerHTML=`<h1>📖 Kitaab</h1><p class="mut">Har Dia ke jumle aur chhota sa grammar. 🔊 daba kar sunein.</p>`+DAYS.map((d,i)=>{const open=i===0||S.done.includes(i)||S.done.includes(i-1);return `<details class="kt" ${i===DAYS.findIndex((x,j)=>!S.done.includes(j))?"open":""}><summary>${open?"📖":"🔒"} Dia ${i+1}: ${esc(d.t)}</summary><div class="in">${open?`${TIPS[i]?`<div class="tip">💡 ${TIPS[i]}</div>`:""}${d.w.map(w=>wordRow(w)).join("")}`:`<p class="mut">Pehle pichla Dia mukammal karein.</p>`}</div></details>`}).join("");
+ bindSay();window.scrollTo(0,0)}
 function home(){
- onHome=true;
+ onHome=true;document.body.classList.remove("sheet");
  const next=DAYS.findIndex((d,i)=>!S.done.includes(i));
  app.innerHTML=`<h1>Olá! 👋</h1><p class="mut">Portugal wali Portuguese, zero se. Roz ek din karein: pehle naye lafz sunein, phir practice. Har din mein purane lafz bhi dobara aayenge.</p>
  <div class="stats"><div><b>${S.xp}</b>XP</div><div><b>${S.streak}</b>din lagataar</div><div><b>${S.done.length}/${DAYS.length}</b>din mukammal</div></div>
- ${missionCard()}
+ ${questCard()}
  ${(()=>{const n=dueWords().length;return n?`<button class="big" id="due" style="margin-bottom:6px;background:var(--y);color:#13213d">🔁 Aaj dohrane wale lafz: ${n}</button>`:""})()}
  ${!voice?`<div class="fb no">Aap ke phone/computer mein Portugal wali awaaz nahi mili.<small>Awaaz phir bhi aayegi, lekin thori Brazil jaisi ho sakti hai. Behtar awaaz ke liye: iPhone Settings → Accessibility → Spoken Content → Voices → Portuguese (Portugal) "Joana" download karein. Windows mein "Portuguese (Portugal)" voice add karein.</small></div>`:""}
- ${DAYS.map((d,i)=>{const lock=i>0&&!S.done.includes(i-1)&&!S.done.includes(i);const dn=S.done.includes(i);return `<button class="day ${lock?"lock":""} ${dn?"done":""}" data-d="${i}" ${lock?"disabled":""}><span class="n">${dn?"✓":i+1}</span><span><b>Dia ${i+1}: ${esc(d.t)}</b><br><span class="mut">${lock?"Pehle pichla din mukammal karein":dn?"Mukammal. Dobara practice kar sakte hain":"6 naye lafz + practice"}</span></span></button>`}).join("")}
+ ${pathMap()}
+ ${missionCard()}
  ${S.done.length?`<button class="big ghost" id="rev" style="margin-top:6px">🔁 Sirf purane lafz dohrayein</button>`:""}
  <p class="note">Awaazein mili: ${esc(("speechSynthesis" in window?speechSynthesis.getVoices().filter(x=>/^pt/i.test(x.lang)).map(x=>x.name+" ("+x.lang+")").join(", "):"")||"koi nahi")}</p><p class="note">"Dia" ka matlab hai "din". Har roz 1 Dia. Ghalat jawab wala sawaal aakhir mein dobara aata hai, jab tak sahi na ho.</p>`;
  app.querySelectorAll(".day").forEach(b=>b.onclick=()=>openDay(+b.dataset.d));
  const r=document.getElementById("rev");if(r)r.onclick=()=>practice(-1);
- bindMission();
+ bindMission();bindChest();
  const du=document.getElementById("due");if(du)du.onclick=()=>practice(-3);
 }
 
@@ -218,7 +263,7 @@ function words(){onHome=false;delete S.cur;save();const k=knownWords();
  app.innerHTML=`<h1>📚 Mere lafz</h1><p class="mut">Jo lafz aap ne kam se kam ek dafa sahi kiye. Abhi tak: <b>${k.length}</b> / ${allW().length}</p>${k.length?k.map(w=>{const r=S.kw[w.pt];const lv=r.lvl||0,dd=r.due?Math.ceil((r.due-Date.now())/DAY):0;const st=(lv>=4?"⭐⭐⭐ pakka yaad":lv>=2?"⭐⭐ achha":"⭐ naya")+" · "+(dd>0?`agli dohrai ${dd} din baad`:"aaj dohrana hai");return wordRow(w,st)}).join(""):`<div class="card"><p>Abhi koi lafz nahi. 🏠 Ghar par ja kar Dia 1 shuru karein!</p></div>`}`;bindSay()}
 function misses(){onHome=false;delete S.cur;save();const m=missWords();
  app.innerHTML=`<h1>❌ Ghaltiyan</h1><p class="mut">Jin lafzon mein ghalti hui. Har sahi jawab se ghalti kam hoti hai, aur pakki ho jaye to lafz yahan se hat jata hai.</p>${m.length?`<button class="big" id="pm" style="margin-bottom:12px">💪 In ki practice karein</button>`+m.map(w=>wordRow(w,"Ghaltiyan: "+"❌".repeat(S.kw[w.pt].miss))).join(""):`<div class="card"><p>Koi ghalti nahi! Shabaash 🎉</p></div>`}`;bindSay();const pm=document.getElementById("pm");if(pm)pm.onclick=()=>practice(-2)}
-document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{try{speechSynthesis.cancel()}catch(e){}if(typeof rec!=="undefined"&&rec)micReset("");const v=b.dataset.v;if(v==="cards")cards();else if(v==="words")words();else if(v==="miss")misses();else{delete S.cur;save();home()}window.scrollTo(0,0)});
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{try{speechSynthesis.cancel()}catch(e){}if(typeof rec!=="undefined"&&rec)micReset("");const v=b.dataset.v;if(v==="prac")hub();else if(v==="book")book();else if(v==="words")words();else{delete S.cur;save();home()}window.scrollTo(0,0)});
 function learn(d,i){
  onHome=false;S.cur={d,m:"l",i};setPos(d);save();
  const w=DAYS[d].w[i],n=DAYS[d].w.length,hasMic=!!(D||(SRC&&!micBlocked));
@@ -246,13 +291,13 @@ function learn(d,i){
  document.getElementById("s").onclick=()=>speak(w.pt);
  bindV(w.pt);
  const nx=document.getElementById("nx"),skp=document.getElementById("skp");
- const advance=()=>{ti++;tries=0;if(skp)skp.style.display="none";drawSteps();if(ti>=T.length){nx.style.display="";nx.textContent="Shabaash! Pakka ho gaya, aage chalein →";const now=document.getElementById("now");if(now)now.textContent="✅ Sab qadam pakke!";document.getElementById("mic").style.display="none"}else setTimeout(()=>speak(T[ti].t,T[ti].k!=="pc"),900)};
+ const advance=()=>{ti++;tries=0;if(skp)skp.style.display="none";drawSteps();if(ti>=T.length){nx.style.display="";nx.textContent="Shabaash! Pakka ho gaya, aage chalein →";const now=document.getElementById("now");if(now)now.textContent="✅ Sab qadam pakke!";document.getElementById("mic").style.display="none"}else{const me=ti;setTimeout(()=>{if(ti===me&&T[ti]&&document.getElementById("steps"))speak(T[ti].t,T[ti].k!=="pc")},900)}};
  const lm=document.getElementById("mic");if(lm){nx.style.display="none";const sd=document.getElementById("said");
   if(skp)skp.onclick=advance;
   sd.addEventListener("input",()=>{const said=sd.value;if(!said||ti>=T.length)return;const want=T[ti].t;const ok=match(said,want);
    document.getElementById("fb").innerHTML=ok?`<div class="fb ok">Zabardast! "${esc(want)}" sahi bola 🎉<small>Phone ne suna: "${esc(said)}"</small></div>`:`<div class="fb no">Thora farq hai, dobara 🎤 dabayein!<small>Phone ne suna: "${esc(said)}"<br>Sahi: <b>${esc(want)}</b>${T[ti].s?` (${esc(T[ti].s)})`:""}. Pehle 🔊 dabake aahista sunein.</small></div>`;
    if(T[ti].k==="full")mark(w,ok);
-   if(ok){S.xp+=3;save();advance()}else{tries++;if(tries>=3&&skp)skp.style.display=""}});
+   if(ok){S.xp+=3;qd().sp++;save();advance()}else{tries++;if(tries>=3&&skp)skp.style.display=""}});
   lm.onclick=()=>{sd.value="";if(!D)return nativeMic();if(D.active()){D.stop().catch(()=>{});return}D.start({language:"pt"}).catch(()=>{})}}
  nx.onclick=()=>i+1<n?learn(d,i+1):practice(d);
  speak(w.pt);
@@ -266,10 +311,12 @@ function makeQ(w,pool){
 function practice(d,res){
  onHome=false;S.cur={d,m:"p"};save();
  const pool=allW();
- let words=d>=0?DAYS[d].w.slice():d===-2?missWords().slice(0,8):d===-3?shuf(dueWords()).slice(0,10):[];
+ const learned=()=>{const k=knownWords();return k.length>=4?k:DAYS.filter((x,i)=>S.done.includes(i)).flatMap(x=>x.w)};
+ let words=d>=0?DAYS[d].w.slice():d===-2?missWords().slice(0,8):d===-3?shuf(dueWords()).slice(0,10):d<=-4?shuf(learned()).slice(0,8):[];
  const old=DAYS.filter((x,i)=>S.done.includes(i)&&i!==d).flatMap(x=>x.w);
- const rev=d<=-2?[]:shuf(old).slice(0,d>=0?4:12);
- let qs=[...shuf(words).map(w=>makeQ(w,pool)),...shuf(words).map(w=>makeQ(w,pool)),...rev.map(w=>makeQ(w,pool))];
+ const rev=d<=-2||d<=-4?[]:shuf(old).slice(0,d>=0?4:12);
+ const mq=w=>{const q=makeQ(w,pool);if(d===-4)q.t=Math.random()<.5?"hear":"hearpt";if(d===-5)q.t=Math.random()<.5?"speak":"recall";return q};
+ let qs=[...shuf(words).map(mq),...(d<=-4?[]:shuf(words).map(mq)),...rev.map(mq)];
  qs=d!==-1?[...qs.slice(0,6),...shuf(qs.slice(6))]:shuf(qs);
  let total=qs.length,k=0,right=0;
  if(res&&res.q&&res.q.length){const r=res.q.map(([t,pt,a])=>{const w=pool.find(x=>x.pt===pt);if(!w)return null;const q=makeQ(w,pool);q.t=t;if(a)q.again=1;return q}).filter(Boolean);if(r.length){qs=r;k=res.k||0;right=res.right||0;total=res.total||r.length}}
@@ -284,13 +331,14 @@ function practice(d,res){
   if(q.t==="pic")body=`<p class="q">Yeh tasveer dekhein: Portuguese mein kya kahenge?</p><div class="card"><div class="pic">${w.pic||"💬"}</div><div class="ur">${esc(w.ur)}</div></div>${optsHtml(q.opts.map(o=>o.pt))}`;
   if(q.t==="hearpt")body=`<p class="q">Suniye: kaunsa lafz bola gaya?</p><div class="row"><button class="spk" id="s">🔊</button></div>${voiceBtns}${optsHtml(q.opts.map(o=>o.pt))}`;
   if(q.t==="speak"||q.t==="recall")body=`${q.t==="recall"?`<p class="q">🤔 Pehle khud sochein, phir 🎤 mein bolein. Portuguese mein kaise kahenge?</p><div class="card"><div class="pt" style="font-size:28px">"${esc(w.ur)}"</div></div>`:`<p class="q">Bol kar dekhein! 🎤</p>`}<div class="card" id="ans" ${q.t==="recall"?'style="display:none;margin-top:10px"':""}><button class="spk" id="s">🔊</button><div class="pt">${esc(w.pt)}</div><div class="say">🗣️ ${esc(w.say)}</div><div class="ur">= ${esc(w.ur)}</div>${voiceBtns}</div>${(D||(SRC&&!micBlocked))?`<button class="mic" id="mic">🎤 Dabayein aur Portuguese bolein</button><p class="mut" id="part"></p>`:`<p class="mut">Sunein aur 3 baar zor se bolein. Phir neeche likh dein.</p>`}<input id="said" data-want="${esc(w.pt)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" lang="pt-PT" placeholder="${q.t==="recall"?"✍️ Ya yahan likhein":"✍️ Yahan likhein: "+esc(w.pt)}" style="width:100%;font:inherit;font-size:18px;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"><button class="ghost" id="skip" style="width:100%;margin-top:8px">${q.t==="recall"?"🤷 Pata nahi, jawab dikhao":"Maine zor se bol liya, aage chalein"}</button>`;
-  app.innerHTML=head+body+`<div id="fb"></div><button class="big" id="go" ${(q.t==="speak"||q.t==="recall")?"":"disabled"}>Check karein</button>`;
+  document.body.classList.remove("sheet");app.innerHTML=head+body+`<div class="foot" id="foot"><div id="fb"></div><button class="big" id="go" ${(q.t==="speak"||q.t==="recall")?"":"disabled"}>Check karein</button></div>`;
+  const sheet=ok=>{const f=document.getElementById("foot");f.classList.add("show",ok?"ok":"no");document.body.classList.add("sheet")};
   document.getElementById("x").onclick=()=>{delete S.cur;save();home()};
   const s=document.getElementById("s");if(s){s.onclick=()=>speak(w.pt);if(q.t!=="read"&&q.t!=="recall")speak(w.pt)}
   bindV(w.pt);
   const mic=document.getElementById("mic");if(mic)mic.onclick=()=>{if(!D){document.getElementById("said").value="";return nativeMic()}if(D.active()){D.stop().catch(()=>{});return}document.getElementById("said").value="";D.start({language:"pt"}).catch(e=>{if(e&&e.code==="unavailable")mic.style.display="none";else if(e&&e.code==="not_granted")mic.style.display="none"})};
   const reveal=()=>{const an=document.getElementById("ans");if(an)an.style.display=""};
-  const sk=document.getElementById("skip");if(sk&&mic&&q.t!=="recall")sk.style.display="none";if(sk)sk.onclick=()=>{if(q.t==="recall"&&!q.rev){q.rev=1;reveal();mark(w,false);save();if(!q.again)qs.push({t:"speak",w,opts:q.opts,again:1});sk.style.display="none";go.dataset.done=1;go.textContent="Aage chalein →";speak(w.pt);document.getElementById("fb").innerHTML=`<div class="fb no">Koi baat nahi! Yeh hai jawab 👆<small>Sunein aur 3 baar bolein. Yeh sawaal thori dair baad dobara aayega.</small></div>`;return}qs.shift();k++;run()};
+  const sk=document.getElementById("skip");if(sk&&mic&&q.t!=="recall")sk.style.display="none";if(sk)sk.onclick=()=>{if(q.t==="recall"&&!q.rev){q.rev=1;reveal();sheet(false);mark(w,false);save();if(!q.again)qs.push({t:"speak",w,opts:q.opts,again:1});sk.style.display="none";go.dataset.done=1;go.textContent="Aage chalein →";speak(w.pt);document.getElementById("fb").innerHTML=`<div class="fb no">Koi baat nahi! Yeh hai jawab 👆<small>Sunein aur 3 baar bolein. Yeh sawaal thori dair baad dobara aayega.</small></div>`;return}qs.shift();k++;run()};
   const sd=document.getElementById("said");if(sd)sd.oninput=()=>{if(!go.dataset.done)go.textContent="Check karein"};
   let sel=-1;const ob=[...app.querySelectorAll(".opt")];const go=document.getElementById("go");
   ob.forEach((b,i)=>b.onclick=()=>{if(go.dataset.done)return;sel=i;ob.forEach(x=>x.classList.remove("sel"));b.classList.add("sel");if(q.t==="read"||q.t==="pic")speak(q.opts[i].pt);go.disabled=false});
@@ -298,14 +346,14 @@ function practice(d,res){
    if(go.dataset.done){qs.shift();k++;return run()}
    if(q.t==="speak"||q.t==="recall"){if(D&&D.active())D.stop().catch(()=>{});if(rec)micReset("");const said=document.getElementById("said").value;const sc=match(said,w.pt)?1:0,fb=document.getElementById("fb");
     if(!said.trim()){fb.innerHTML=`<div class="fb no">Pehle bolein ya likhein.<small>Peela 🎤 button dabayein aur "${esc(w.pt)}" bolein, ya box mein likh dein.</small></div>`;return}
-    if(sc>=.7){reveal();mark(w,true);right++;S.xp+=15;go.dataset.done=1;go.textContent="Aage chalein →";fb.innerHTML=`<div class="fb ok">Zabardast! Phone ne sahi suna 🎉<small>Aap ne kaha: "${esc(said)}"</small></div>`;speak(w.pt);save()}
+    if(sc>=.7){reveal();mark(w,true);right++;S.xp+=15;qd().sp++;go.dataset.done=1;go.textContent="Aage chalein →";sheet(true);fb.innerHTML=`<div class="fb ok">Zabardast! Phone ne sahi suna 🎉<small>Aap ne kaha: "${esc(said)}"</small></div>`;speak(w.pt);save()}
     else{if(q.t==="recall")reveal();mark(w,false);save();q.tries=(q.tries||0)+1;if(q.tries>=3&&sk){sk.style.display="";sk.textContent="Abhi mushkil hai, aage chalein →"}fb.innerHTML=`<div class="fb no">Thora sa farq hai. Dobara koshish karein!<small>Phone ne suna: "${esc(said)}"<br>Sahi: <b>${esc(w.pt)}</b> (${esc(w.say)}). Pehle aahista awaaz sunein, phir dobara bolein.</small></div>`;document.getElementById("said").value=""}
     return}
    const ok=q.opts[sel].pt===w.pt;go.dataset.done=1;
    ob.forEach((b,i)=>{if(q.opts[i].pt===w.pt)b.classList.add("ok");else if(i===sel)b.classList.add("no")});
    const fb=document.getElementById("fb");
-   mark(w,ok);if(ok){right++;S.xp+=10;fb.innerHTML=`<div class="fb ok">Shabaash! Bilkul sahi 🎉<small>${esc(w.pt)} = ${esc(w.ur)}</small></div>`}
-   else{qs.push(makeQ(w,pool));fb.innerHTML=`<div class="fb no">Koi baat nahi! Sahi jawab:<small><b>${esc(w.pt)}</b> (${esc(w.say)}) = ${esc(w.ur)}<br>Ise 3 baar bolein. Yeh sawaal baad mein dobara aayega.</small></div>`}
+   sheet(ok);mark(w,ok);if(ok){right++;S.xp+=10;fb.innerHTML=`<div class="fb ok">Shabaash! Bilkul sahi 🎉<small>${esc(w.pt)} = ${esc(w.ur)}</small></div>`}
+   else{qs.push(mq(w));fb.innerHTML=`<div class="fb no">Koi baat nahi! Sahi jawab:<small><b>${esc(w.pt)}</b> (${esc(w.say)}) = ${esc(w.ur)}<br>Ise 3 baar bolein. Yeh sawaal baad mein dobara aayega.</small></div>`}
    speak(w.pt);go.textContent="Aage chalein →";save();
   };
  };
@@ -323,16 +371,18 @@ function sim(a,b){if(!a||!b)return 0;const m=a.length,n=b.length,d=Array.from({l
 const optsHtml=a=>`<div class="opts">${a.map(t=>`<button class="opt">${esc(t)}</button>`).join("")}</div>`;
 
 function finish(d,right,total){
+ document.body.classList.remove("sheet");
  onHome=false;delete S.cur;if(S.pos&&d>=0)delete S.pos[d];
  if(d>=0&&!S.done.includes(d))S.done.push(d);
+ if(total&&right/total>=.9)qd().les++;
  const t=today();if(S.last!==t){const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();S.streak=S.last===ys?S.streak+1:1;S.last=t}
  save();
- app.innerHTML=`<div class="card" style="margin-top:20px"><div style="font-size:60px">🏆</div><h2>Parabéns!</h2><p>(Parabéns = Mubarak ho! 🔊 puh-ruh-BAYNSH)</p><p class="ur">${d>=0?`Dia ${d+1} mukammal.`:d===-2?"Ghaltiyon ki practice mukammal.":d===-3?"Aaj ki dohrai mukammal! 🔁":"Dohrai mukammal."}</p><div class="stats"><div><b>${S.xp}</b>kul XP</div><div><b>${S.streak}</b>din lagataar</div></div></div>
- <p class="mut">Ab thread mein mujhe likhein "Dia ${d>=0?d+1:""} ho gaya", phir hum chat mein choti si baat-cheet ki practice karenge.</p>
+ app.innerHTML=`<div class="card" style="margin-top:20px"><div style="font-size:60px">🏆</div><h2>Parabéns!</h2><p>(Parabéns = Mubarak ho! 🔊 puh-ruh-BAYNSH)</p><p class="ur">${d>=0?`Dia ${d+1} mukammal.`:d===-2?"Ghaltiyon ki practice mukammal.":d===-3?"Aaj ki dohrai mukammal! 🔁":d===-4?"Sunne ki practice mukammal! 🎧":d===-5?"Bolne ki practice mukammal! 🎤":"Dohrai mukammal."}</p><div class="stats"><div><b>${S.xp}</b>kul XP</div><div><b>${S.streak}</b>din lagataar</div></div></div>
+ <p class="ur">Sahi: ${right} / ${total}</p><p class="mut">Ab thread mein mujhe likhein "Dia ${d>=0?d+1:""} ho gaya", phir hum chat mein choti si baat-cheet ki practice karenge.</p>
  <button class="big" id="h">Wapas shuru par</button>`;
  speak("Parabéns!");document.getElementById("h").onclick=home;
 }
-const c=S.cur;if(c&&(c.d===-1||DAYS[c.d])){if(c.m==="l"&&DAYS[c.d]&&DAYS[c.d].w[c.i])learn(c.d,c.i);else practice(c.d,c)}else home();
+const c=S.cur;if(c&&(c.d<0||DAYS[c.d])){if(c.m==="l"&&DAYS[c.d]&&DAYS[c.d].w[c.i])learn(c.d,c.i);else practice(c.d,c)}else home();
 }
 </script>
 </body>
