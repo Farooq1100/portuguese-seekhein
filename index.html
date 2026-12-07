@@ -131,6 +131,20 @@ const bindV=t=>app.querySelectorAll(".vb button").forEach(b=>b.onclick=()=>speak
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const allW=()=>DAYS.flatMap(d=>d.w);
 
+function setPos(d){if(d>=0){S.pos=S.pos||{};S.pos[d]=JSON.parse(JSON.stringify(S.cur))}}
+function openDay(d){const p=S.pos&&S.pos[d];if(!p||!DAYS[d])return learn(d,0);
+ onHome=false;const n=DAYS[d].w.length;
+ const where=p.m==="l"?`Naye lafz: ${p.i+1}/${n} (${esc(DAYS[d].w[p.i]?DAYS[d].w[p.i].pt:"")})`:`Practice: ${p.total?(p.total-(p.q?p.q.length:0)):0}/${p.total||"?"} sawaal ho chuke`;
+ app.innerHTML=`<h1>Dia ${d+1}: ${esc(DAYS[d].t)}</h1><div class="fb ok">Aap ne yahan chhora tha:<small>${where}</small></div>
+ <button class="big" id="go1" style="margin-top:10px">▶️ Jahan chhora, wahan se</button>
+ <button class="big ghost" id="go0" style="margin-top:8px">🔄 Shuru se</button>
+ <button class="big ghost" id="go2" style="margin-top:8px">⏭️ Seedha practice</button>
+ <button class="big ghost" id="goh" style="margin-top:8px">🏠 Wapas</button>`;
+ document.getElementById("go1").onclick=()=>{if(p.m==="l"&&DAYS[d].w[p.i])learn(d,p.i);else practice(d,p)};
+ document.getElementById("go0").onclick=()=>{delete S.pos[d];save();learn(d,0)};
+ document.getElementById("go2").onclick=()=>{delete S.pos[d];save();practice(d)};
+ document.getElementById("goh").onclick=()=>home();
+ window.scrollTo(0,0)}
 function home(){
  onHome=true;
  const next=DAYS.findIndex((d,i)=>!S.done.includes(i));
@@ -142,7 +156,7 @@ function home(){
  ${DAYS.map((d,i)=>{const lock=i>0&&!S.done.includes(i-1)&&!S.done.includes(i);const dn=S.done.includes(i);return `<button class="day ${lock?"lock":""} ${dn?"done":""}" data-d="${i}" ${lock?"disabled":""}><span class="n">${dn?"✓":i+1}</span><span><b>Dia ${i+1}: ${esc(d.t)}</b><br><span class="mut">${lock?"Pehle pichla din mukammal karein":dn?"Mukammal. Dobara practice kar sakte hain":"6 naye lafz + practice"}</span></span></button>`}).join("")}
  ${S.done.length?`<button class="big ghost" id="rev" style="margin-top:6px">🔁 Sirf purane lafz dohrayein</button>`:""}
  <p class="note">Awaazein mili: ${esc(("speechSynthesis" in window?speechSynthesis.getVoices().filter(x=>/^pt/i.test(x.lang)).map(x=>x.name+" ("+x.lang+")").join(", "):"")||"koi nahi")}</p><p class="note">"Dia" ka matlab hai "din". Har roz 1 Dia. Ghalat jawab wala sawaal aakhir mein dobara aata hai, jab tak sahi na ho.</p>`;
- app.querySelectorAll(".day").forEach(b=>b.onclick=()=>learn(+b.dataset.d,0));
+ app.querySelectorAll(".day").forEach(b=>b.onclick=()=>openDay(+b.dataset.d));
  const r=document.getElementById("rev");if(r)r.onclick=()=>practice(-1);
  bindMission();
  const du=document.getElementById("due");if(du)du.onclick=()=>practice(-3);
@@ -174,7 +188,7 @@ function misses(){onHome=false;delete S.cur;save();const m=missWords();
  app.innerHTML=`<h1>❌ Ghaltiyan</h1><p class="mut">Jin lafzon mein ghalti hui. Har sahi jawab se ghalti kam hoti hai, aur pakki ho jaye to lafz yahan se hat jata hai.</p>${m.length?`<button class="big" id="pm" style="margin-bottom:12px">💪 In ki practice karein</button>`+m.map(w=>wordRow(w,"Ghaltiyan: "+"❌".repeat(S.kw[w.pt].miss))).join(""):`<div class="card"><p>Koi ghalti nahi! Shabaash 🎉</p></div>`}`;bindSay();const pm=document.getElementById("pm");if(pm)pm.onclick=()=>practice(-2)}
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{try{speechSynthesis.cancel()}catch(e){}if(typeof rec!=="undefined"&&rec&&recOn)rec.stop();const v=b.dataset.v;if(v==="cards")cards();else if(v==="words")words();else if(v==="miss")misses();else{delete S.cur;save();home()}window.scrollTo(0,0)});
 function learn(d,i){
- onHome=false;S.cur={d,m:"l",i};save();
+ onHome=false;S.cur={d,m:"l",i};setPos(d);save();
  const w=DAYS[d].w[i],n=DAYS[d].w.length,hasMic=!!(D||(SRC&&!micBlocked));
  const builds=w.parts?w.parts.map((_,j)=>w.parts.slice(w.parts.length-1-j).map(p=>p[0]).join(" ").replace(" -","-")):[];
  const T=w.parts?[...w.parts.map(p=>({t:p[0],s:p[2],u:p[1],k:"pc"})),...builds.slice(0,-1).filter(b=>!w.parts.some(p=>p[0]===b)).map(b=>({t:b,k:"bb"})),{t:w.pt,s:w.say,k:"full"}]:[{t:w.pt,s:w.say,k:"full"}];
@@ -229,7 +243,7 @@ function practice(d,res){
  if(res&&res.q&&res.q.length){const r=res.q.map(([t,pt,a])=>{const w=pool.find(x=>x.pt===pt);if(!w)return null;const q=makeQ(w,pool);q.t=t;if(a)q.again=1;return q}).filter(Boolean);if(r.length){qs=r;k=res.k||0;right=res.right||0;total=res.total||r.length}}
  const run=()=>{
   if(!qs.length)return finish(d,right,total);
-  S.cur={d,m:"p",q:qs.map(x=>[x.t,x.w.pt,x.again?1:0]),k,right,total};save();
+  S.cur={d,m:"p",q:qs.map(x=>[x.t,x.w.pt,x.again?1:0]),k,right,total};setPos(d);save();
   const q=qs[0],w=q.w;
   const head=`<div class="top"><button class="x" id="x">🏠</button><div class="bar"><i style="width:${(d>=0?50:0)+(k/(total+k-right||1))*(d>=0?50:100)}%"></i></div></div>`;
   let body="";
@@ -277,7 +291,7 @@ function sim(a,b){if(!a||!b)return 0;const m=a.length,n=b.length,d=Array.from({l
 const optsHtml=a=>`<div class="opts">${a.map(t=>`<button class="opt">${esc(t)}</button>`).join("")}</div>`;
 
 function finish(d,right,total){
- onHome=false;delete S.cur;
+ onHome=false;delete S.cur;if(S.pos&&d>=0)delete S.pos[d];
  if(d>=0&&!S.done.includes(d))S.done.push(d);
  const t=today();if(S.last!==t){const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();S.streak=S.last===ys?S.streak+1:1;S.last=t}
  save();
