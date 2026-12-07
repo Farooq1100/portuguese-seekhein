@@ -69,25 +69,25 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 {
 const DAYS=[
  {t:"Salaam aur shukriya",w:[
-  {pt:"Olá",pic:"👋😊",say:"o-LAA",why:["h"],ur:"Hello / Salaam",use:"Kisi se bhi mil kar: \"Olá!\""},
+  {pt:"Olá",pic:"👋😃",say:"o-LAA",why:["h"],ur:"Hello / Salaam",use:"Kisi se bhi mil kar: \"Olá!\""},
   {pt:"Bom dia",pic:"🌅☀️",parts:[["Bom", "achha", "bon"], ["dia", "din", "DEE-a"]],say:"bon DEE-a",why:["m"],ur:"Subah bakhair (dopehar 12 baje tak)",use:"Subah dukaan mein: \"Bom dia!\""},
-  {pt:"Boa tarde",pic:"🌤️🏙️",parts:[["Boa", "achhi", "BO-a"], ["tarde", "dopehar / shaam", "TAARD"]],say:"BO-a TAARD",why:["e", "pt"],ur:"Dopehar / shaam ka salaam (12 baje ke baad)",use:"Dopehar ko office mein: \"Boa tarde!\""},
+  {pt:"Boa tarde",pic:"🌤️🕒",parts:[["Boa", "achhi", "BO-a"], ["tarde", "dopehar / shaam", "TAARD"]],say:"BO-a TAARD",why:["e", "pt"],ur:"Dopehar / shaam ka salaam (12 baje ke baad)",use:"Dopehar ko office mein: \"Boa tarde!\""},
   {pt:"Boa noite",pic:"🌙⭐",parts:[["Boa", "achhi", "BO-a"], ["noite", "raat", "NOIT"]],say:"BO-a NOIT",why:["e"],ur:"Raat ka salaam / Shab bakhair",use:"Raat ko: \"Boa noite!\""},
-  {pt:"Obrigado",pic:"🙏😊",say:"o-bri-GAA-du",why:["o"],ur:"Shukriya (mard kehte hain)",use:"Koi madad kare: \"Obrigado!\""},
+  {pt:"Obrigado",pic:"🙏❤️",say:"o-bri-GAA-du",why:["o"],ur:"Shukriya (mard kehte hain)",use:"Koi madad kare: \"Obrigado!\""},
   {pt:"Adeus",pic:"👋🚶",say:"a-DE-ush",why:["s"],ur:"Khuda hafiz",use:"Jaate waqt: \"Adeus!\""}]},
  {t:"Haan, nahi, maafi",w:[
   {pt:"Sim",pic:"✅👍",say:"seen",why:["m"],ur:"Haan",use:"\"Sim, obrigado.\" = Haan, shukriya."},
   {pt:"Não",pic:"❌🙅",say:"naaun",why:["ao"],ur:"Nahi",use:"\"Não, obrigado.\" = Nahi, shukriya."},
   {pt:"Por favor",pic:"🥺☕",parts:[["Por", "ke liye", "pur"], ["favor", "meharbani", "fvor"]],say:"pur fvor",why:["sw"],ur:"Meharbani se / please",use:"\"Um café, por favor.\" = Ek coffee, please."},
-  {pt:"Desculpe",pic:"🙇‍♂️✋",say:"dish-KULP",why:["des", "e"],ur:"Maaf kijiye / excuse me",use:"Kisi ka raasta rokna ho: \"Desculpe!\""},
+  {pt:"Desculpe",pic:"🙇‍♂️😔",say:"dish-KULP",why:["des", "e"],ur:"Maaf kijiye / excuse me",use:"Kisi ka raasta rokna ho: \"Desculpe!\""},
   {pt:"Não percebo",pic:"🤷‍♂️❓",parts:[["Não", "nahi", "naaun"], ["percebo", "main samajhta hoon", "pir-SE-bu"]],say:"naaun pir-SE-bu",why:["ao", "sw", "o"],ur:"Mujhe samajh nahi aaya",use:"Portugal mein yehi kehte hain (Brazil wala \"não entendo\" nahi)."},
   {pt:"Mais devagar, por favor",pic:"🐢🗣️",parts:[["Mais", "zyada", "maish"], ["devagar", "aahista", "dva-GAAR"], ["por favor", "please", "pur fvor"]],say:"maish dva-GAAR, pur fvor",why:["s", "sw"],ur:"Thora aahista boliye, please",use:"Jab koi tez bole."}]},
  {t:"Apna taaruf",w:[
-  {pt:"Chamo-me Farooq",pic:"🙋‍♂️📛",parts:[["Chamo", "main bulata hoon", "SHAA-mu"], ["-me", "khud ko", "m"], ["Farooq", "Farooq", "Farooq"]],say:"SHAA-mu-m Farooq",why:["ch", "o", "e"],ur:"Mera naam Farooq hai",use:"Portugal mein \"-me\" baad mein aata hai."},
+  {pt:"Chamo-me Farooq",pic:"🙋‍♂️🏷️",parts:[["Chamo", "main bulata hoon", "SHAA-mu"], ["-me", "khud ko", "m"], ["Farooq", "Farooq", "Farooq"]],say:"SHAA-mu-m Farooq",why:["ch", "o", "e"],ur:"Mera naam Farooq hai",use:"Portugal mein \"-me\" baad mein aata hai."},
   {pt:"Sou do Paquistão",pic:"🧔‍♂️🇵🇰",parts:[["Sou", "main hoon", "so"], ["do", "se", "du"], ["Paquistão", "Pakistan", "pa-kish-TAAUN"]],say:"so du pa-kish-TAAUN",why:["o", "ao"],ur:"Main Pakistan se hoon",use:"\"De onde é?\" (aap kahan se hain?) ka jawab."},
-  {pt:"Muito prazer",pic:"🤝😊",parts:[["Muito", "bohat", "MUIN-tu"], ["prazer", "khushi", "pra-ZER"]],say:"MUIN-tu pra-ZER",why:["o"],ur:"Aap se mil kar khushi hui",use:"Haath milate waqt."},
-  {pt:"Como está?",pic:"😊❓",parts:[["Como", "kaise", "KO-mu"], ["está", "hain", "ish-TAA"]],say:"KO-mu ish-TAA",why:["o", "des"],ur:"Aap kaise hain? (izzat se)",use:"Kisi bare ya ajnabi se."},
-  {pt:"Estou bem, obrigado",pic:"👍😊",parts:[["Estou", "main hoon", "ish-TO"], ["bem", "theek", "bain"], ["obrigado", "shukriya", "o-bri-GAA-du"]],say:"ish-TO bain, o-bri-GAA-du",why:["des", "m", "o"],ur:"Main theek hoon, shukriya",use:"\"Como está?\" ka jawab."},
+  {pt:"Muito prazer",pic:"🤝😄",parts:[["Muito", "bohat", "MUIN-tu"], ["prazer", "khushi", "pra-ZER"]],say:"MUIN-tu pra-ZER",why:["o"],ur:"Aap se mil kar khushi hui",use:"Haath milate waqt."},
+  {pt:"Como está?",pic:"💬❓",parts:[["Como", "kaise", "KO-mu"], ["está", "hain", "ish-TAA"]],say:"KO-mu ish-TAA",why:["o", "des"],ur:"Aap kaise hain? (izzat se)",use:"Kisi bare ya ajnabi se."},
+  {pt:"Estou bem, obrigado",pic:"🙂👍",parts:[["Estou", "main hoon", "ish-TO"], ["bem", "theek", "bain"], ["obrigado", "shukriya", "o-bri-GAA-du"]],say:"ish-TO bain, o-bri-GAA-du",why:["des", "m", "o"],ur:"Main theek hoon, shukriya",use:"\"Como está?\" ka jawab."},
   {pt:"Falo um pouco de português",pic:"🗣️🇵🇹🤏",parts:[["Falo", "main bolta hoon", "FAA-lu"], ["um pouco", "thora sa", "oon PO-ku"], ["de português", "Portuguese", "d' pur-tu-GESH"]],say:"FAA-lu oon PO-ku d' pur-tu-GESH",why:["o", "m", "s"],ur:"Main thori si Portuguese bolta hoon",use:"Logon ko batayein, woh aahista bolenge."}]}
 ];
 const RULES={"m": "🔸 Aakhir ka <b>m</b> bola nahi jata. Sirf naak se halki si <b>n</b> nikalti hai. (Sim = seen, Bom = bon, bem = bain, um = oon)", "ao": "🔸 <b>ão</b> = naak se <b>aaun</b>. Jaise Urdu ka \"jaaun\" naak se bolein. (Não = naaun, Paquistão = pakishtaaun)", "s": "🔸 Aakhir ka <b>s</b> = <b>sh</b>. (Adeus = adeush, Mais = maish, português = purtugesh)", "o": "🔸 Aakhir ka <b>o</b> = <b>u</b>. (obrigado = obrigaadu, Como = komu, pouco = poku)", "e": "🔸 Aakhir ka <b>e</b> taqreeban khamosh hota hai. (tarde = taard, noite = noit, desculpe = dishkulp)", "sw": "🔸 Beech ke halke <b>e/o</b> nigal liye jate hain. Portugal wale tez bolte hain. (favor = fvor, devagar = dvagar, por = pur)", "ch": "🔸 <b>ch</b> = <b>sh</b>. (Chamo = shaamu)", "des": "🔸 <b>s</b> agar kisi aur harf se pehle aaye to bhi <b>sh</b>. (desculpe = dishkulp, está = ishtaa)", "h": "🔸 <b>h</b> khamosh hai, aur <b>á</b> ka nishaan batata hai ke zor yahan hai. (Olá = o-LAA)", "pt": "🔸 Zor (bold capital) wale hisse par awaaz oonchi karein. Baqi halka aur tez."};
