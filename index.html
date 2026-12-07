@@ -51,6 +51,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .pc{display:block;width:100%;text-align:start;background:var(--sky);color:var(--ink);margin:6px 0;font-weight:500;min-height:48px}.pc b{color:var(--blue);font-size:19px}.pc span{color:var(--mut);font-size:15px}.pc small{font-size:15px}.bb{background:var(--bg);border:2px dashed var(--line)}.parts{margin-top:14px;text-align:start}
 .why{background:light-dark(#fff7d6,#2a2410)!important;line-height:1.6}.pc.cur{outline:3px solid var(--y)}.pc[disabled]{opacity:.45}.ai{display:block;text-align:center;text-decoration:none;margin-top:12px;border-radius:16px;padding:14px;font-weight:700}
 .pic{font-size:84px;line-height:1.1;margin:6px 0}.fcard{width:100%;min-height:340px;border:2px solid var(--line);border-radius:24px;background:linear-gradient(var(--sky),var(--bg));color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 0 var(--line)}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.bad{background:var(--bad)!important;box-shadow:none!important}
+.mis{border:2px solid var(--y)}.mrow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:16px}.mrow input{width:24px;height:24px;flex:none;margin-top:2px}
 .q{font-size:21px;font-weight:700;margin:4px 0 10px}
 .fb{border-radius:18px;padding:14px 16px;margin:12px 0;font-weight:700}
 .fb.ok{background:light-dark(#e3f6ea,#123322);color:var(--ok)}.fb.no{background:light-dark(#fdecea,#3a1714);color:var(--bad)}
@@ -117,9 +118,14 @@ function nativeMic(){
 }
 try{if(window.claude&&claude.use)claude.use("dictation").then(x=>{D=x;if(D){D.onPartial(({text})=>{const p=document.getElementById("part");if(p)p.textContent=text});D.onFinal(({text})=>{const i=document.getElementById("said");if(i){i.value=(i.value+text).trimStart();i.dispatchEvent(new Event("input"))}});D.onState(({state,reason})=>{const b=document.getElementById("mic");if(!b)return;const on=state!=="idle";b.classList.toggle("rec",on);b.textContent=on?"⏹️ Bas, ruk jao":"🎤 Dabayein aur Portuguese bolein";if(reason==="unavailable"||reason==="not_granted")b.style.display="none"})}}).catch(()=>{})}catch(e){}
 if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=()=>{const had=!!voice;pickVoice();if(onHome&&had!==!!voice)home()};setTimeout(()=>{pickVoice();if(onHome)home()},1200)}
-function speak(t,slow,g){if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace("Farooq","Faruk"));u.lang="pt-PT";
+let AUD=new Set(),curA=null;
+try{fetch("audio/index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).then(a=>{AUD=new Set(a)}).catch(()=>{})}catch(e){}
+const aslug=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"x";
+function speak(t,slow,g){const sl=aslug(t);if(AUD.has(sl)){try{if(curA)curA.pause();speechSynthesis&&speechSynthesis.cancel();curA=new Audio(`audio/${g==="m"?"m":"f"}/${sl}.mp3`);curA.playbackRate=slow?.7:1;curA.play().catch(()=>{});return}catch(e){}}
+ speakTTS(t,slow,g)}
+function speakTTS(t,slow,g){if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace("Farooq","Faruk"));u.lang="pt-PT";
  const m=g==="m";const v=m?(vM||voice):(vF||voice);if(v)u.voice=v;
- u.pitch=m?(vM?1:0.1):(vF?1:1.2);u.rate=slow?.5:(m&&!vM?.85:.95);speechSynthesis.speak(u)}
+ u.pitch=m?(vM?1:0.1):(vF?1:1.2);u.rate=slow?.6:1;speechSynthesis.speak(u)}
 const voiceBtns=`<div class="vb"><button class="ghost" data-g="m" data-s="0">👨 Mard · tez</button><button class="ghost" data-g="m" data-s="1">👨 Mard · aahista</button><button class="ghost" data-g="f" data-s="0">👩 Aurat · tez</button><button class="ghost" data-g="f" data-s="1">👩 Aurat · aahista</button></div>`;
 const bindV=t=>app.querySelectorAll(".vb button").forEach(b=>b.onclick=()=>speak(t,b.dataset.s==="1",b.dataset.g));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -130,6 +136,7 @@ function home(){
  const next=DAYS.findIndex((d,i)=>!S.done.includes(i));
  app.innerHTML=`<h1>Olá! 👋</h1><p class="mut">Portugal wali Portuguese, zero se. Roz ek din karein: pehle naye lafz sunein, phir practice. Har din mein purane lafz bhi dobara aayenge.</p>
  <div class="stats"><div><b>${S.xp}</b>XP</div><div><b>${S.streak}</b>din lagataar</div><div><b>${S.done.length}/${DAYS.length}</b>din mukammal</div></div>
+ ${missionCard()}
  ${(()=>{const n=dueWords().length;return n?`<button class="big" id="due" style="margin-bottom:6px;background:var(--y);color:#13213d">🔁 Aaj dohrane wale lafz: ${n}</button>`:""})()}
  ${!voice?`<div class="fb no">Aap ke phone/computer mein Portugal wali awaaz nahi mili.<small>Awaaz phir bhi aayegi, lekin thori Brazil jaisi ho sakti hai. Behtar awaaz ke liye: iPhone Settings → Accessibility → Spoken Content → Voices → Portuguese (Portugal) "Joana" download karein. Windows mein "Portuguese (Portugal)" voice add karein.</small></div>`:""}
  ${DAYS.map((d,i)=>{const lock=i>0&&!S.done.includes(i-1)&&!S.done.includes(i);const dn=S.done.includes(i);return `<button class="day ${lock?"lock":""} ${dn?"done":""}" data-d="${i}" ${lock?"disabled":""}><span class="n">${dn?"✓":i+1}</span><span><b>Dia ${i+1}: ${esc(d.t)}</b><br><span class="mut">${lock?"Pehle pichla din mukammal karein":dn?"Mukammal. Dobara practice kar sakte hain":"6 naye lafz + practice"}</span></span></button>`}).join("")}
@@ -137,6 +144,7 @@ function home(){
  <p class="note">Awaazein mili: ${esc(("speechSynthesis" in window?speechSynthesis.getVoices().filter(x=>/^pt/i.test(x.lang)).map(x=>x.name+" ("+x.lang+")").join(", "):"")||"koi nahi")}</p><p class="note">"Dia" ka matlab hai "din". Har roz 1 Dia. Ghalat jawab wala sawaal aakhir mein dobara aata hai, jab tak sahi na ho.</p>`;
  app.querySelectorAll(".day").forEach(b=>b.onclick=()=>learn(+b.dataset.d,0));
  const r=document.getElementById("rev");if(r)r.onclick=()=>practice(-1);
+ bindMission();
  const du=document.getElementById("due");if(du)du.onclick=()=>practice(-3);
 }
 
@@ -145,6 +153,10 @@ const dueWords=()=>allW().filter(w=>{const r=(S.kw||{})[w.pt];return r&&r.due&&r
 const knownWords=()=>allW().filter(w=>{const r=(S.kw||{})[w.pt];return r&&r.ok>0});
 function wordRow(w,extra){return `<div class="wl"><button data-say="${esc(w.pt)}" aria-label="Sunein">🔊</button><div class="t"><b>${esc(w.pt)}</b> <span class="s">${esc(w.say)}</span><br>${esc(w.ur)}${extra?`<br><span class="s">${extra}</span>`:""}</div></div>`}
 function bindSay(){app.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say))}
+const MISSIONS=["🪞 Shishe ke saamne apna taaruf bolein: \"Olá! Chamo-me Farooq. Sou do Paquistão. Muito prazer!\"","☀️ Subah jo bhi mile, dil mein ya zor se kahein: \"Bom dia!\"","🙏 Aaj jab bhi koi madad kare, \"Obrigado\" kahein (dil mein bhi chalega).","🌙 Sone se pehle ghar walon ko kahein: \"Boa noite!\"","👨‍🏫 Aaj ke 3 lafz kisi ko sikhayein. Sikhane se sab se pakka yaad hota hai.","🗣️ 1 minute apne aap se Portuguese mein baat karein, jo bhi lafz aate hain. Ghalti ki fikar nahi.","👀 Aas paas jo dekhein, sochein: \"Iska Portuguese kya hai?\" Na aaye to Ustaad se poochhein.","🎧 Koi ek lafz 10 dafa awaaz ke saath saath bolein (shadowing), pehle aahista phir tez.","📱 Phone utha kar kaam karte hue khud se kahein: \"Não percebo... mais devagar, por favor!\""];
+function missionCard(){const t=today();S.mis=S.mis||{};const st=S.mis[t]||(S.mis[t]=[]);let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))%9973;const pick=[0,1,2].map(j=>MISSIONS[(h+j*4)%MISSIONS.length]);
+ return `<div class="use mis"><b>🎯 Aaj ka mission</b> <span class="mut">(asli zindagi mein Portuguese)</span>${pick.map((m,j)=>`<label class="mrow"><input type="checkbox" data-m="${j}" ${st.includes(j)?"checked":""}> <span>${m}</span></label>`).join("")}</div>`}
+function bindMission(){const t=today();app.querySelectorAll("[data-m]").forEach(c=>c.onchange=()=>{const st=S.mis[t];const j=+c.dataset.m;if(c.checked){if(!st.includes(j)){st.push(j);S.xp+=5}}else S.mis[t]=st.filter(x=>x!==j);save()})}
 function cards(){onHome=false;delete S.cur;save();
  const seen=allW().filter(w=>(S.kw||{})[w.pt]),pool=seen.length>=4?seen:allW().filter((w,i)=>DAYS.some((d,j)=>(S.done.includes(j)||j===0)&&d.w.includes(w)));
  let deck=shuf(pool),c=0,flip=false,good=0;
@@ -205,7 +217,7 @@ function makeQ(w,pool){
  const t=["hear","read","hearpt","speak","recall","recall","pic","pic"][Math.floor(Math.random()*8)];
  return {t,w,opts};
 }
-function practice(d){
+function practice(d,res){
  onHome=false;S.cur={d,m:"p"};save();
  const pool=allW();
  let words=d>=0?DAYS[d].w.slice():d===-2?missWords().slice(0,8):d===-3?shuf(dueWords()).slice(0,10):[];
@@ -213,9 +225,11 @@ function practice(d){
  const rev=d<=-2?[]:shuf(old).slice(0,d>=0?4:12);
  let qs=[...shuf(words).map(w=>makeQ(w,pool)),...shuf(words).map(w=>makeQ(w,pool)),...rev.map(w=>makeQ(w,pool))];
  qs=d!==-1?[...qs.slice(0,6),...shuf(qs.slice(6))]:shuf(qs);
- const total=qs.length;let k=0,right=0;
+ let total=qs.length,k=0,right=0;
+ if(res&&res.q&&res.q.length){const r=res.q.map(([t,pt,a])=>{const w=pool.find(x=>x.pt===pt);if(!w)return null;const q=makeQ(w,pool);q.t=t;if(a)q.again=1;return q}).filter(Boolean);if(r.length){qs=r;k=res.k||0;right=res.right||0;total=res.total||r.length}}
  const run=()=>{
   if(!qs.length)return finish(d,right,total);
+  S.cur={d,m:"p",q:qs.map(x=>[x.t,x.w.pt,x.again?1:0]),k,right,total};save();
   const q=qs[0],w=q.w;
   const head=`<div class="top"><button class="x" id="x">🏠</button><div class="bar"><i style="width:${(d>=0?50:0)+(k/(total+k-right||1))*(d>=0?50:100)}%"></i></div></div>`;
   let body="";
@@ -272,7 +286,7 @@ function finish(d,right,total){
  <button class="big" id="h">Wapas shuru par</button>`;
  speak("Parabéns!");document.getElementById("h").onclick=home;
 }
-const c=S.cur;if(c&&(c.d===-1||DAYS[c.d])){if(c.m==="l"&&DAYS[c.d]&&DAYS[c.d].w[c.i])learn(c.d,c.i);else practice(c.d)}else home();
+const c=S.cur;if(c&&(c.d===-1||DAYS[c.d])){if(c.m==="l"&&DAYS[c.d]&&DAYS[c.d].w[c.i])learn(c.d,c.i);else practice(c.d,c)}else home();
 }
 </script>
 </body>
