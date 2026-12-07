@@ -109,7 +109,7 @@ const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,
 const micUI=on=>{const b=document.getElementById("mic");if(!b)return;b.classList.toggle("rec",on);b.textContent=on?"⏹️ Bas, ruk jao":"🎤 Dabayein aur Portuguese bolein"};
 let micTry=0;
 function usePart(){const t=(window._lastPart||"").trim();if(window._gotFin||!t)return;window._gotFin=true;window._usedMp3=false;const i=document.getElementById("said");if(i){i.value=t;i.dispatchEvent(new Event("input"));document.getElementById("go")?.click()}}
-function micReset(msg){clearTimeout(window._mw);clearTimeout(window._mw2);const r=rec;rec=null;recOn=false;micUI(false);try{r&&r.abort&&r.abort()}catch(e){}
+function micReset(msg){if(msg&&window._usedMp3&&!window._lastPart&&!window._gotFin){window._usedMp3=false;msg="🎤 Ek dafa aur dabayein, ab mic tayyar hai."}clearTimeout(window._mw);clearTimeout(window._mw2);const r=rec;rec=null;recOn=false;micUI(false);try{r&&r.abort&&r.abort()}catch(e){}
  if(window._lastPart&&!window._gotFin){usePart();return}
  if(msg){const p=document.getElementById("part");if(p)p.textContent=msg;document.querySelectorAll("#skp,#skip").forEach(e=>e.style.display="")}}
 function nativeMic(){
@@ -120,7 +120,7 @@ function nativeMic(){
  r.onresult=e=>{if(rec!==r)return;let fin="",part="";for(const x of e.results){if(x.isFinal){let best=x[0].transcript;const want=document.getElementById("said")?.dataset.want||"";let bs=-1;for(const a of x){const v=sim(norm(a.transcript),norm(want));if(v>bs){bs=v;best=a.transcript}}fin+=best}else part+=x[0].transcript}
   if(part)window._lastPart=part;const p=document.getElementById("part");if(p)p.textContent=part;
   if(fin&&!window._gotFin){window._usedMp3=false;window._gotFin=true;const i=document.getElementById("said");if(i){i.value=fin.trim();i.dispatchEvent(new Event("input"));document.getElementById("go")?.click()}try{r.stop()}catch(e){}}};
- r.onstart=()=>{if(rec!==r)return;recOn=true;micTry=0;micUI(true);clearTimeout(window._mw);window._mw=setTimeout(()=>{if(rec!==r)return;if(!window._lastPart&&window._usedMp3)window._mp3Bad=true;micReset("Awaaz nahi pakri. 🎤 dobara dabayein.")},6000)};
+ r.onstart=()=>{if(rec!==r)return;recOn=true;micTry=0;micUI(true);clearTimeout(window._mw);window._mw=setTimeout(()=>{if(rec!==r)return;micReset("Awaaz nahi pakri. 🎤 dobara dabayein.")},6000)};
  r.onend=()=>{if(rec!==r)return;micReset(window._gotFin||window._lastPart?"":"Awaaz nahi pakri. 🎤 dobara dabayein.")};
  r.onerror=e=>{if(rec!==r)return;const bl=e.error==="not-allowed"||e.error==="service-not-allowed";
   if(e.error==="audio-capture"&&micTry<1){micTry++;micReset("");setTimeout(nativeMic,400);return}micTry=0;
@@ -138,7 +138,7 @@ const aslug=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").r
 const PL=new Audio();PL.preload="auto";
 function stopRec(){if(rec)micReset("")}
 function speak(t,slow,g){const sl=aslug(t);stopRec();try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}
- if(AUD.has(sl)&&!window._mp3Bad){try{PL.pause();PL.src=`audio/${g==="m"?"m":"f"}/${sl}.mp3`;PL.playbackRate=slow?.7:1;PL.defaultPlaybackRate=slow?.7:1;let ok=false;const on=()=>{ok=true};PL.addEventListener("playing",on,{once:true});
+ if(g&&AUD.has(sl)){try{PL.pause();PL.src=`audio/${g==="m"?"m":"f"}/${sl}.mp3`;PL.playbackRate=slow?.7:1;PL.defaultPlaybackRate=slow?.7:1;let ok=false;const on=()=>{ok=true};PL.addEventListener("playing",on,{once:true});
   PL.play().then(()=>{ok=true}).catch(()=>{if(!ok)speakTTS(t,slow,g)});setTimeout(()=>{if(!ok){PL.pause();speakTTS(t,slow,g)}},1800);return}catch(e){}}
  speakTTS(t,slow,g)}
 function speakTTS(t,slow,g){if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace("Farooq","Faruk"));u.lang="pt-PT";
