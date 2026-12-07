@@ -109,15 +109,26 @@ const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,
 const micUI=on=>{const b=document.getElementById("mic");if(!b)return;b.classList.toggle("rec",on);b.textContent=on?"⏹️ Bas, ruk jao":"🎤 Dabayein aur Portuguese bolein"};
 let micTry=0;
 function usePart(){const t=(window._lastPart||"").trim();if(window._gotFin||!t)return;window._gotFin=true;window._usedMp3=false;const i=document.getElementById("said");if(i){i.value=t;i.dispatchEvent(new Event("input"));document.getElementById("go")?.click()}}
+function micReset(msg){clearTimeout(window._mw);clearTimeout(window._mw2);const r=rec;rec=null;recOn=false;micUI(false);try{r&&r.abort&&r.abort()}catch(e){}
+ if(window._lastPart&&!window._gotFin){usePart();return}
+ if(msg){const p=document.getElementById("part");if(p)p.textContent=msg;document.querySelectorAll("#skp,#skip").forEach(e=>e.style.display="")}}
 function nativeMic(){
- if(recOn&&rec){rec.stop();return}
+ if(rec){const r=rec;try{r.stop()}catch(e){}clearTimeout(window._mw2);window._mw2=setTimeout(()=>{if(rec===r)micReset(window._gotFin?"":"Awaaz nahi pakri. 🎤 dobara dabayein.")},900);return}
  clearTimeout(window._mw);let used=false;try{used=!!PL.getAttribute("src");PL.pause();PL.removeAttribute("src");PL.load();speechSynthesis&&speechSynthesis.cancel()}catch(e){}window._usedMp3=window._usedMp3||used;
- window._gotFin=false;window._lastPart="";rec=new SRC();rec.lang="pt-PT";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=3;
- rec.onresult=e=>{let fin="",part="";for(const r of e.results){if(r.isFinal){let best=r[0].transcript;const want=document.getElementById("said")?.dataset.want||"";let bs=-1;for(const a of r){const v=sim(norm(a.transcript),norm(want));if(v>bs){bs=v;best=a.transcript}}fin+=best}else part+=r[0].transcript}
-  if(fin){window._usedMp3=false;window._gotFin=true}if(part)window._lastPart=part;const p=document.getElementById("part");if(p)p.textContent=part;const i=document.getElementById("said");if(i&&fin){i.value=fin.trim();i.dispatchEvent(new Event("input"));document.getElementById("go")?.click()}};
- rec.onstart=()=>{recOn=true;micTry=0;micUI(true);clearTimeout(window._mw);window._mw=setTimeout(()=>{if(recOn){try{rec.stop()}catch(e){}setTimeout(()=>{if(recOn){try{rec.abort()}catch(e){}recOn=false;micUI(false)}const p=document.getElementById("part");if(window._lastPart){usePart();return}if(window._usedMp3)window._mp3Bad=true;if(p)p.textContent="Awaaz nahi pakri. 🎤 dobara dabayein.";document.querySelectorAll("#skp,#skip").forEach(e=>e.style.display="")},800)}},6000)};rec.onend=()=>{clearTimeout(window._mw);recOn=false;micUI(false);usePart()};
- rec.onerror=e=>{recOn=false;micUI(false);clearTimeout(window._mw);document.querySelectorAll("#skp,#skip").forEach(x=>x.style.display="");if(e.error==="audio-capture"&&micTry<1){micTry++;setTimeout(nativeMic,400);return}micTry=0;const bl=e.error==="not-allowed"||e.error==="service-not-allowed";const p=document.getElementById("part");if(p)p.textContent=bl?"Is jagah mic band hai. Zor se bolein, phir neeche likh dein ya aage chalein.":"Awaaz saaf nahi aayi, dobara dabayein.";const m=document.getElementById("mic");if(bl){micBlocked=true;if(m)m.style.display="none";const k=document.getElementById("skip");if(k)k.style.display="";const n=document.getElementById("nx");if(n)n.style.display=""}};
- const go=()=>{try{rec.start()}catch(e){setTimeout(()=>{try{rec.start()}catch(e){}},400)}};if(used)setTimeout(go,300);else go()
+ window._gotFin=false;window._lastPart="";const p0=document.getElementById("part");if(p0)p0.textContent="";
+ const r=new SRC();rec=r;r.lang="pt-PT";r.interimResults=true;r.continuous=false;r.maxAlternatives=3;
+ r.onresult=e=>{if(rec!==r)return;let fin="",part="";for(const x of e.results){if(x.isFinal){let best=x[0].transcript;const want=document.getElementById("said")?.dataset.want||"";let bs=-1;for(const a of x){const v=sim(norm(a.transcript),norm(want));if(v>bs){bs=v;best=a.transcript}}fin+=best}else part+=x[0].transcript}
+  if(part)window._lastPart=part;const p=document.getElementById("part");if(p)p.textContent=part;
+  if(fin&&!window._gotFin){window._usedMp3=false;window._gotFin=true;const i=document.getElementById("said");if(i){i.value=fin.trim();i.dispatchEvent(new Event("input"));document.getElementById("go")?.click()}try{r.stop()}catch(e){}}};
+ r.onstart=()=>{if(rec!==r)return;recOn=true;micTry=0;micUI(true);clearTimeout(window._mw);window._mw=setTimeout(()=>{if(rec!==r)return;if(!window._lastPart&&window._usedMp3)window._mp3Bad=true;micReset("Awaaz nahi pakri. 🎤 dobara dabayein.")},6000)};
+ r.onend=()=>{if(rec!==r)return;micReset(window._gotFin||window._lastPart?"":"Awaaz nahi pakri. 🎤 dobara dabayein.")};
+ r.onerror=e=>{if(rec!==r)return;const bl=e.error==="not-allowed"||e.error==="service-not-allowed";
+  if(e.error==="audio-capture"&&micTry<1){micTry++;micReset("");setTimeout(nativeMic,400);return}micTry=0;
+  if(bl){micReset("Is jagah mic band hai. Zor se bolein, phir aage chalein.");micBlocked=true;const m=document.getElementById("mic");if(m)m.style.display="none";const n=document.getElementById("nx");if(n)n.style.display="";return}
+  micReset(e.error==="no-speech"?"Kuch suna nahi. 🎤 dabake zor se bolein.":"Awaaz saaf nahi aayi, 🎤 dobara dabayein.")};
+ micUI(true);
+ window._mw=setTimeout(()=>{if(rec===r&&!recOn)micReset("Mic shuru nahi hua. 🎤 dobara dabayein.")},3000);
+ try{r.start()}catch(e){micReset("Mic shuru nahi hua. 🎤 dobara dabayein.")}
 }
 try{if(window.claude&&claude.use)claude.use("dictation").then(x=>{D=x;if(D){D.onPartial(({text})=>{const p=document.getElementById("part");if(p)p.textContent=text});D.onFinal(({text})=>{const i=document.getElementById("said");if(i){i.value=(i.value+text).trimStart();i.dispatchEvent(new Event("input"))}});D.onState(({state,reason})=>{const b=document.getElementById("mic");if(!b)return;const on=state!=="idle";b.classList.toggle("rec",on);b.textContent=on?"⏹️ Bas, ruk jao":"🎤 Dabayein aur Portuguese bolein";if(reason==="unavailable"||reason==="not_granted")b.style.display="none"})}}).catch(()=>{})}catch(e){}
 if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=()=>{const had=!!voice;pickVoice();if(onHome&&had!==!!voice)home()};setTimeout(()=>{pickVoice();if(onHome)home()},1200)}
@@ -125,7 +136,7 @@ let AUD=new Set(),curA=null;
 try{fetch("audio/index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).then(a=>{AUD=new Set(a)}).catch(()=>{})}catch(e){}
 const aslug=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"x";
 const PL=new Audio();PL.preload="auto";
-function stopRec(){try{if(recOn&&rec){rec.abort?rec.abort():rec.stop()}}catch(e){}}
+function stopRec(){if(rec)micReset("")}
 function speak(t,slow,g){const sl=aslug(t);stopRec();try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}
  if(AUD.has(sl)&&!window._mp3Bad){try{PL.pause();PL.src=`audio/${g==="m"?"m":"f"}/${sl}.mp3`;PL.playbackRate=slow?.7:1;PL.defaultPlaybackRate=slow?.7:1;let ok=false;const on=()=>{ok=true};PL.addEventListener("playing",on,{once:true});
   PL.play().then(()=>{ok=true}).catch(()=>{if(!ok)speakTTS(t,slow,g)});setTimeout(()=>{if(!ok){PL.pause();speakTTS(t,slow,g)}},1800);return}catch(e){}}
@@ -193,7 +204,7 @@ function words(){onHome=false;delete S.cur;save();const k=knownWords();
  app.innerHTML=`<h1>📚 Mere lafz</h1><p class="mut">Jo lafz aap ne kam se kam ek dafa sahi kiye. Abhi tak: <b>${k.length}</b> / ${allW().length}</p>${k.length?k.map(w=>{const r=S.kw[w.pt];const lv=r.lvl||0,dd=r.due?Math.ceil((r.due-Date.now())/DAY):0;const st=(lv>=4?"⭐⭐⭐ pakka yaad":lv>=2?"⭐⭐ achha":"⭐ naya")+" · "+(dd>0?`agli dohrai ${dd} din baad`:"aaj dohrana hai");return wordRow(w,st)}).join(""):`<div class="card"><p>Abhi koi lafz nahi. 🏠 Ghar par ja kar Dia 1 shuru karein!</p></div>`}`;bindSay()}
 function misses(){onHome=false;delete S.cur;save();const m=missWords();
  app.innerHTML=`<h1>❌ Ghaltiyan</h1><p class="mut">Jin lafzon mein ghalti hui. Har sahi jawab se ghalti kam hoti hai, aur pakki ho jaye to lafz yahan se hat jata hai.</p>${m.length?`<button class="big" id="pm" style="margin-bottom:12px">💪 In ki practice karein</button>`+m.map(w=>wordRow(w,"Ghaltiyan: "+"❌".repeat(S.kw[w.pt].miss))).join(""):`<div class="card"><p>Koi ghalti nahi! Shabaash 🎉</p></div>`}`;bindSay();const pm=document.getElementById("pm");if(pm)pm.onclick=()=>practice(-2)}
-document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{try{speechSynthesis.cancel()}catch(e){}if(typeof rec!=="undefined"&&rec&&recOn)rec.stop();const v=b.dataset.v;if(v==="cards")cards();else if(v==="words")words();else if(v==="miss")misses();else{delete S.cur;save();home()}window.scrollTo(0,0)});
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{try{speechSynthesis.cancel()}catch(e){}if(typeof rec!=="undefined"&&rec)micReset("");const v=b.dataset.v;if(v==="cards")cards();else if(v==="words")words();else if(v==="miss")misses();else{delete S.cur;save();home()}window.scrollTo(0,0)});
 function learn(d,i){
  onHome=false;S.cur={d,m:"l",i};setPos(d);save();
  const w=DAYS[d].w[i],n=DAYS[d].w.length,hasMic=!!(D||(SRC&&!micBlocked));
@@ -271,7 +282,7 @@ function practice(d,res){
   ob.forEach((b,i)=>b.onclick=()=>{if(go.dataset.done)return;sel=i;ob.forEach(x=>x.classList.remove("sel"));b.classList.add("sel");if(q.t==="read"||q.t==="pic")speak(q.opts[i].pt);go.disabled=false});
   go.onclick=()=>{
    if(go.dataset.done){qs.shift();k++;return run()}
-   if(q.t==="speak"||q.t==="recall"){if(D&&D.active())D.stop().catch(()=>{});if(recOn&&rec)rec.stop();const said=document.getElementById("said").value;const sc=match(said,w.pt)?1:0,fb=document.getElementById("fb");
+   if(q.t==="speak"||q.t==="recall"){if(D&&D.active())D.stop().catch(()=>{});if(rec)micReset("");const said=document.getElementById("said").value;const sc=match(said,w.pt)?1:0,fb=document.getElementById("fb");
     if(!said.trim()){fb.innerHTML=`<div class="fb no">Pehle bolein ya likhein.<small>Peela 🎤 button dabayein aur "${esc(w.pt)}" bolein, ya box mein likh dein.</small></div>`;return}
     if(sc>=.7){reveal();mark(w,true);right++;S.xp+=15;go.dataset.done=1;go.textContent="Aage chalein →";fb.innerHTML=`<div class="fb ok">Zabardast! Phone ne sahi suna 🎉<small>Aap ne kaha: "${esc(said)}"</small></div>`;speak(w.pt);save()}
     else{if(q.t==="recall")reveal();mark(w,false);save();q.tries=(q.tries||0)+1;if(q.tries>=3&&sk){sk.style.display="";sk.textContent="Abhi mushkil hai, aage chalein →"}fb.innerHTML=`<div class="fb no">Thora sa farq hai. Dobara koshish karein!<small>Phone ne suna: "${esc(said)}"<br>Sahi: <b>${esc(w.pt)}</b> (${esc(w.say)}). Pehle aahista awaaz sunein, phir dobara bolein.</small></div>`;document.getElementById("said").value=""}
