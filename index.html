@@ -46,10 +46,11 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .opt.ok{border-color:var(--ok);color:var(--ok)}.opt.no{border-color:var(--bad);color:var(--bad)}
 .vb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.vb button{min-height:48px;padding:10px 8px;font-size:15px}
 .mic{width:100%;background:var(--y);color:#13213d;font-size:19px;min-height:60px;margin:8px 0;box-shadow:0 4px 0 #b38f00}.mic.rec{background:var(--bad);color:#fff;box-shadow:none}
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}.nav button{background:none;color:var(--ink);font-size:22px;min-height:60px;border-radius:0;display:flex;flex-direction:column;align-items:center;gap:0;padding:6px}.nav span{font-size:13px}main{padding-bottom:100px!important}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}.nav button{background:none;color:var(--ink);font-size:22px;min-height:60px;border-radius:0;display:flex;flex-direction:column;align-items:center;gap:0;padding:6px}.nav span{font-size:13px}main{padding-bottom:100px!important}
 .wl{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:10px 0}.wl .t{flex:1}.wl .t b{color:var(--blue);font-size:19px}.wl .s{font-size:13px;color:var(--mut)}.wl button{flex:none;min-height:44px;width:48px;padding:0;background:var(--sky)}
 .pc{display:block;width:100%;text-align:start;background:var(--sky);color:var(--ink);margin:6px 0;font-weight:500;min-height:48px}.pc b{color:var(--blue);font-size:19px}.pc span{color:var(--mut);font-size:15px}.pc small{font-size:15px}.bb{background:var(--bg);border:2px dashed var(--line)}.parts{margin-top:14px;text-align:start}
 .why{background:light-dark(#fff7d6,#2a2410)!important;line-height:1.6}.pc.cur{outline:3px solid var(--y)}.pc[disabled]{opacity:.45}.ai{display:block;text-align:center;text-decoration:none;margin-top:12px;border-radius:16px;padding:14px;font-weight:700}
+.pic{font-size:84px;line-height:1.1;margin:6px 0}.fcard{width:100%;min-height:340px;border:2px solid var(--line);border-radius:24px;background:linear-gradient(var(--sky),var(--bg));color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 0 var(--line)}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.bad{background:var(--bad)!important;box-shadow:none!important}
 .q{font-size:21px;font-weight:700;margin:4px 0 10px}
 .fb{border-radius:18px;padding:14px 16px;margin:12px 0;font-weight:700}
 .fb.ok{background:light-dark(#e3f6ea,#123322);color:var(--ok)}.fb.no{background:light-dark(#fdecea,#3a1714);color:var(--bad)}
@@ -61,33 +62,33 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 </head>
 <body>
 <div class="tiles"></div>
-<nav class="nav"><button data-v="home">🏠<span>Ghar</span></button><button data-v="words">📚<span>Mere lafz</span></button><button data-v="miss">❌<span>Ghaltiyan</span></button></nav>
+<nav class="nav"><button data-v="home">🏠<span>Ghar</span></button><button data-v="cards">🃏<span>Cards</span></button><button data-v="words">📚<span>Mere lafz</span></button><button data-v="miss">❌<span>Ghaltiyan</span></button></nav>
 <main id="app"><h1>Portuguese Seekhein</h1><p class="mut">Load ho raha hai…</p></main>
 <div class="tiles"></div>
 <script>
 {
 const DAYS=[
  {t:"Salaam aur shukriya",w:[
-  {pt:"Olá",say:"o-LAA",why:["h"],ur:"Hello / Salaam",use:"Kisi se bhi mil kar: \"Olá!\""},
-  {pt:"Bom dia",parts:[["Bom", "achha", "bon"], ["dia", "din", "DEE-a"]],say:"bon DEE-a",why:["m"],ur:"Subah bakhair (dopehar 12 baje tak)",use:"Subah dukaan mein: \"Bom dia!\""},
-  {pt:"Boa tarde",parts:[["Boa", "achhi", "BO-a"], ["tarde", "dopehar / shaam", "TAARD"]],say:"BO-a TAARD",why:["e", "pt"],ur:"Dopehar / shaam ka salaam (12 baje ke baad)",use:"Dopehar ko office mein: \"Boa tarde!\""},
-  {pt:"Boa noite",parts:[["Boa", "achhi", "BO-a"], ["noite", "raat", "NOIT"]],say:"BO-a NOIT",why:["e"],ur:"Raat ka salaam / Shab bakhair",use:"Raat ko: \"Boa noite!\""},
-  {pt:"Obrigado",say:"o-bri-GAA-du",why:["o"],ur:"Shukriya (mard kehte hain)",use:"Koi madad kare: \"Obrigado!\""},
-  {pt:"Adeus",say:"a-DE-ush",why:["s"],ur:"Khuda hafiz",use:"Jaate waqt: \"Adeus!\""}]},
+  {pt:"Olá",pic:"👋😊",say:"o-LAA",why:["h"],ur:"Hello / Salaam",use:"Kisi se bhi mil kar: \"Olá!\""},
+  {pt:"Bom dia",pic:"🌅☀️",parts:[["Bom", "achha", "bon"], ["dia", "din", "DEE-a"]],say:"bon DEE-a",why:["m"],ur:"Subah bakhair (dopehar 12 baje tak)",use:"Subah dukaan mein: \"Bom dia!\""},
+  {pt:"Boa tarde",pic:"🌤️🏙️",parts:[["Boa", "achhi", "BO-a"], ["tarde", "dopehar / shaam", "TAARD"]],say:"BO-a TAARD",why:["e", "pt"],ur:"Dopehar / shaam ka salaam (12 baje ke baad)",use:"Dopehar ko office mein: \"Boa tarde!\""},
+  {pt:"Boa noite",pic:"🌙⭐",parts:[["Boa", "achhi", "BO-a"], ["noite", "raat", "NOIT"]],say:"BO-a NOIT",why:["e"],ur:"Raat ka salaam / Shab bakhair",use:"Raat ko: \"Boa noite!\""},
+  {pt:"Obrigado",pic:"🙏😊",say:"o-bri-GAA-du",why:["o"],ur:"Shukriya (mard kehte hain)",use:"Koi madad kare: \"Obrigado!\""},
+  {pt:"Adeus",pic:"👋🚶",say:"a-DE-ush",why:["s"],ur:"Khuda hafiz",use:"Jaate waqt: \"Adeus!\""}]},
  {t:"Haan, nahi, maafi",w:[
-  {pt:"Sim",say:"seen",why:["m"],ur:"Haan",use:"\"Sim, obrigado.\" = Haan, shukriya."},
-  {pt:"Não",say:"naaun",why:["ao"],ur:"Nahi",use:"\"Não, obrigado.\" = Nahi, shukriya."},
-  {pt:"Por favor",parts:[["Por", "ke liye", "pur"], ["favor", "meharbani", "fvor"]],say:"pur fvor",why:["sw"],ur:"Meharbani se / please",use:"\"Um café, por favor.\" = Ek coffee, please."},
-  {pt:"Desculpe",say:"dish-KULP",why:["des", "e"],ur:"Maaf kijiye / excuse me",use:"Kisi ka raasta rokna ho: \"Desculpe!\""},
-  {pt:"Não percebo",parts:[["Não", "nahi", "naaun"], ["percebo", "main samajhta hoon", "pir-SE-bu"]],say:"naaun pir-SE-bu",why:["ao", "sw", "o"],ur:"Mujhe samajh nahi aaya",use:"Portugal mein yehi kehte hain (Brazil wala \"não entendo\" nahi)."},
-  {pt:"Mais devagar, por favor",parts:[["Mais", "zyada", "maish"], ["devagar", "aahista", "dva-GAAR"], ["por favor", "please", "pur fvor"]],say:"maish dva-GAAR, pur fvor",why:["s", "sw"],ur:"Thora aahista boliye, please",use:"Jab koi tez bole."}]},
+  {pt:"Sim",pic:"✅👍",say:"seen",why:["m"],ur:"Haan",use:"\"Sim, obrigado.\" = Haan, shukriya."},
+  {pt:"Não",pic:"❌🙅",say:"naaun",why:["ao"],ur:"Nahi",use:"\"Não, obrigado.\" = Nahi, shukriya."},
+  {pt:"Por favor",pic:"🥺☕",parts:[["Por", "ke liye", "pur"], ["favor", "meharbani", "fvor"]],say:"pur fvor",why:["sw"],ur:"Meharbani se / please",use:"\"Um café, por favor.\" = Ek coffee, please."},
+  {pt:"Desculpe",pic:"🙇‍♂️✋",say:"dish-KULP",why:["des", "e"],ur:"Maaf kijiye / excuse me",use:"Kisi ka raasta rokna ho: \"Desculpe!\""},
+  {pt:"Não percebo",pic:"🤷‍♂️❓",parts:[["Não", "nahi", "naaun"], ["percebo", "main samajhta hoon", "pir-SE-bu"]],say:"naaun pir-SE-bu",why:["ao", "sw", "o"],ur:"Mujhe samajh nahi aaya",use:"Portugal mein yehi kehte hain (Brazil wala \"não entendo\" nahi)."},
+  {pt:"Mais devagar, por favor",pic:"🐢🗣️",parts:[["Mais", "zyada", "maish"], ["devagar", "aahista", "dva-GAAR"], ["por favor", "please", "pur fvor"]],say:"maish dva-GAAR, pur fvor",why:["s", "sw"],ur:"Thora aahista boliye, please",use:"Jab koi tez bole."}]},
  {t:"Apna taaruf",w:[
-  {pt:"Chamo-me Farooq",parts:[["Chamo", "main bulata hoon", "SHAA-mu"], ["-me", "khud ko", "m"], ["Farooq", "Farooq", "Farooq"]],say:"SHAA-mu-m Farooq",why:["ch", "o", "e"],ur:"Mera naam Farooq hai",use:"Portugal mein \"-me\" baad mein aata hai."},
-  {pt:"Sou do Paquistão",parts:[["Sou", "main hoon", "so"], ["do", "se", "du"], ["Paquistão", "Pakistan", "pa-kish-TAAUN"]],say:"so du pa-kish-TAAUN",why:["o", "ao"],ur:"Main Pakistan se hoon",use:"\"De onde é?\" (aap kahan se hain?) ka jawab."},
-  {pt:"Muito prazer",parts:[["Muito", "bohat", "MUIN-tu"], ["prazer", "khushi", "pra-ZER"]],say:"MUIN-tu pra-ZER",why:["o"],ur:"Aap se mil kar khushi hui",use:"Haath milate waqt."},
-  {pt:"Como está?",parts:[["Como", "kaise", "KO-mu"], ["está", "hain", "ish-TAA"]],say:"KO-mu ish-TAA",why:["o", "des"],ur:"Aap kaise hain? (izzat se)",use:"Kisi bare ya ajnabi se."},
-  {pt:"Estou bem, obrigado",parts:[["Estou", "main hoon", "ish-TO"], ["bem", "theek", "bain"], ["obrigado", "shukriya", "o-bri-GAA-du"]],say:"ish-TO bain, o-bri-GAA-du",why:["des", "m", "o"],ur:"Main theek hoon, shukriya",use:"\"Como está?\" ka jawab."},
-  {pt:"Falo um pouco de português",parts:[["Falo", "main bolta hoon", "FAA-lu"], ["um pouco", "thora sa", "oon PO-ku"], ["de português", "Portuguese", "d' pur-tu-GESH"]],say:"FAA-lu oon PO-ku d' pur-tu-GESH",why:["o", "m", "s"],ur:"Main thori si Portuguese bolta hoon",use:"Logon ko batayein, woh aahista bolenge."}]}
+  {pt:"Chamo-me Farooq",pic:"🙋‍♂️📛",parts:[["Chamo", "main bulata hoon", "SHAA-mu"], ["-me", "khud ko", "m"], ["Farooq", "Farooq", "Farooq"]],say:"SHAA-mu-m Farooq",why:["ch", "o", "e"],ur:"Mera naam Farooq hai",use:"Portugal mein \"-me\" baad mein aata hai."},
+  {pt:"Sou do Paquistão",pic:"🧔‍♂️🇵🇰",parts:[["Sou", "main hoon", "so"], ["do", "se", "du"], ["Paquistão", "Pakistan", "pa-kish-TAAUN"]],say:"so du pa-kish-TAAUN",why:["o", "ao"],ur:"Main Pakistan se hoon",use:"\"De onde é?\" (aap kahan se hain?) ka jawab."},
+  {pt:"Muito prazer",pic:"🤝😊",parts:[["Muito", "bohat", "MUIN-tu"], ["prazer", "khushi", "pra-ZER"]],say:"MUIN-tu pra-ZER",why:["o"],ur:"Aap se mil kar khushi hui",use:"Haath milate waqt."},
+  {pt:"Como está?",pic:"😊❓",parts:[["Como", "kaise", "KO-mu"], ["está", "hain", "ish-TAA"]],say:"KO-mu ish-TAA",why:["o", "des"],ur:"Aap kaise hain? (izzat se)",use:"Kisi bare ya ajnabi se."},
+  {pt:"Estou bem, obrigado",pic:"👍😊",parts:[["Estou", "main hoon", "ish-TO"], ["bem", "theek", "bain"], ["obrigado", "shukriya", "o-bri-GAA-du"]],say:"ish-TO bain, o-bri-GAA-du",why:["des", "m", "o"],ur:"Main theek hoon, shukriya",use:"\"Como está?\" ka jawab."},
+  {pt:"Falo um pouco de português",pic:"🗣️🇵🇹🤏",parts:[["Falo", "main bolta hoon", "FAA-lu"], ["um pouco", "thora sa", "oon PO-ku"], ["de português", "Portuguese", "d' pur-tu-GESH"]],say:"FAA-lu oon PO-ku d' pur-tu-GESH",why:["o", "m", "s"],ur:"Main thori si Portuguese bolta hoon",use:"Logon ko batayein, woh aahista bolenge."}]}
 ];
 const RULES={"m": "🔸 Aakhir ka <b>m</b> bola nahi jata. Sirf naak se halki si <b>n</b> nikalti hai. (Sim = seen, Bom = bon, bem = bain, um = oon)", "ao": "🔸 <b>ão</b> = naak se <b>aaun</b>. Jaise Urdu ka \"jaaun\" naak se bolein. (Não = naaun, Paquistão = pakishtaaun)", "s": "🔸 Aakhir ka <b>s</b> = <b>sh</b>. (Adeus = adeush, Mais = maish, português = purtugesh)", "o": "🔸 Aakhir ka <b>o</b> = <b>u</b>. (obrigado = obrigaadu, Como = komu, pouco = poku)", "e": "🔸 Aakhir ka <b>e</b> taqreeban khamosh hota hai. (tarde = taard, noite = noit, desculpe = dishkulp)", "sw": "🔸 Beech ke halke <b>e/o</b> nigal liye jate hain. Portugal wale tez bolte hain. (favor = fvor, devagar = dvagar, por = pur)", "ch": "🔸 <b>ch</b> = <b>sh</b>. (Chamo = shaamu)", "des": "🔸 <b>s</b> agar kisi aur harf se pehle aaye to bhi <b>sh</b>. (desculpe = dishkulp, está = ishtaa)", "h": "🔸 <b>h</b> khamosh hai, aur <b>á</b> ka nishaan batata hai ke zor yahan hai. (Olá = o-LAA)", "pt": "🔸 Zor (bold capital) wale hisse par awaaz oonchi karein. Baqi halka aur tez."};
 const AI_URL="https://claude.ai/code/project/chan_01YN4DWfxJwL3A7pCyu3azVh?thread=cmsg_01YN4DWfxJwL3A7pCyu3azVhRJQxDKwgNDEXeD3YxZzYCV";
@@ -144,11 +145,22 @@ const dueWords=()=>allW().filter(w=>{const r=(S.kw||{})[w.pt];return r&&r.due&&r
 const knownWords=()=>allW().filter(w=>{const r=(S.kw||{})[w.pt];return r&&r.ok>0});
 function wordRow(w,extra){return `<div class="wl"><button data-say="${esc(w.pt)}" aria-label="Sunein">🔊</button><div class="t"><b>${esc(w.pt)}</b> <span class="s">${esc(w.say)}</span><br>${esc(w.ur)}${extra?`<br><span class="s">${extra}</span>`:""}</div></div>`}
 function bindSay(){app.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say))}
+function cards(){onHome=false;delete S.cur;save();
+ const seen=allW().filter(w=>(S.kw||{})[w.pt]),pool=seen.length>=4?seen:allW().filter((w,i)=>DAYS.some((d,j)=>(S.done.includes(j)||j===0)&&d.w.includes(w)));
+ let deck=shuf(pool),c=0,flip=false,good=0;
+ const draw=()=>{if(c>=deck.length){app.innerHTML=`<h1>🃏 Cards mukammal!</h1><div class="card"><div style="font-size:60px">🏆</div><p class="ur">${good} / ${deck.length} yaad the</p><button class="big" id="again">🔁 Dobara</button></div>`;document.getElementById("again").onclick=cards;return}
+  const w=deck[c];
+  app.innerHTML=`<h1>🃏 Tasveer cards</h1><p class="mut">Tasveer dekhein, sochein Portuguese mein kya kehte hain, phir card par tap karein. (${c+1} / ${deck.length})</p>
+  <button class="fcard" id="fc">${flip?`<div class="pic" style="font-size:54px">${w.pic||"💬"}</div><div class="pt">${esc(w.pt)}</div><div class="say">🗣️ ${esc(w.say)}</div><div class="ur">= ${esc(w.ur)}</div>`:`<div class="pic">${w.pic||"💬"}</div><div class="ur">${esc(w.ur)}</div><p class="mut">👆 Tap kar ke jawab dekhein</p>`}</button>
+  ${flip?`<div class="row2"><button class="big bad" id="no">❌ Bhool gaya</button><button class="big" id="yes">✅ Yaad tha</button></div>`:""}`;
+  document.getElementById("fc").onclick=()=>{flip=!flip;draw();if(flip)speak(w.pt)};
+  if(flip){document.getElementById("yes").onclick=()=>{mark(w,true);good++;S.xp+=2;save();c++;flip=false;draw()};document.getElementById("no").onclick=()=>{mark(w,false);save();deck.push(w);c++;flip=false;draw()}}};
+ draw()}
 function words(){onHome=false;delete S.cur;save();const k=knownWords();
  app.innerHTML=`<h1>📚 Mere lafz</h1><p class="mut">Jo lafz aap ne kam se kam ek dafa sahi kiye. Abhi tak: <b>${k.length}</b> / ${allW().length}</p>${k.length?k.map(w=>{const r=S.kw[w.pt];const lv=r.lvl||0,dd=r.due?Math.ceil((r.due-Date.now())/DAY):0;const st=(lv>=4?"⭐⭐⭐ pakka yaad":lv>=2?"⭐⭐ achha":"⭐ naya")+" · "+(dd>0?`agli dohrai ${dd} din baad`:"aaj dohrana hai");return wordRow(w,st)}).join(""):`<div class="card"><p>Abhi koi lafz nahi. 🏠 Ghar par ja kar Dia 1 shuru karein!</p></div>`}`;bindSay()}
 function misses(){onHome=false;delete S.cur;save();const m=missWords();
  app.innerHTML=`<h1>❌ Ghaltiyan</h1><p class="mut">Jin lafzon mein ghalti hui. Har sahi jawab se ghalti kam hoti hai, aur pakki ho jaye to lafz yahan se hat jata hai.</p>${m.length?`<button class="big" id="pm" style="margin-bottom:12px">💪 In ki practice karein</button>`+m.map(w=>wordRow(w,"Ghaltiyan: "+"❌".repeat(S.kw[w.pt].miss))).join(""):`<div class="card"><p>Koi ghalti nahi! Shabaash 🎉</p></div>`}`;bindSay();const pm=document.getElementById("pm");if(pm)pm.onclick=()=>practice(-2)}
-document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{try{speechSynthesis.cancel()}catch(e){}if(typeof rec!=="undefined"&&rec&&recOn)rec.stop();const v=b.dataset.v;if(v==="words")words();else if(v==="miss")misses();else{delete S.cur;save();home()}window.scrollTo(0,0)});
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{try{speechSynthesis.cancel()}catch(e){}if(typeof rec!=="undefined"&&rec&&recOn)rec.stop();const v=b.dataset.v;if(v==="cards")cards();else if(v==="words")words();else if(v==="miss")misses();else{delete S.cur;save();home()}window.scrollTo(0,0)});
 function learn(d,i){
  onHome=false;S.cur={d,m:"l",i};save();
  const w=DAYS[d].w[i],n=DAYS[d].w.length,hasMic=!!(D||(SRC&&!micBlocked));
@@ -158,7 +170,7 @@ function learn(d,i){
  const why=(w.why||[]).map(r=>RULES[r]).filter(Boolean);
  app.innerHTML=`<div class="top"><button class="x" id="x">🏠</button><div class="bar"><i style="width:${(i/n)*50}%"></i></div></div>
  <p class="mut">Naya lafz ${i+1} / ${n}. ${hasMic?"Har qadam sunein, phir peela 🎤 daba kar bolein. Sahi hoga to agla khulega.":"Har qadam sunein aur 3 baar zor se bolein."}</p>
- <div class="card"><button class="spk" id="s" aria-label="Sunein">🔊</button>
+ <div class="card"><div class="pic">${w.pic||""}</div><button class="spk" id="s" aria-label="Sunein">🔊</button>
  <div class="pt">${esc(w.pt)}</div><div class="say">🗣️ ${esc(w.say)}</div><div class="ur">= ${esc(w.ur)}</div>
  ${voiceBtns}
  ${why.length?`<div class="use why"><b>🤔 Aisa kyun bolte hain?</b><br>${why.join("<br>")}</div>`:""}
@@ -190,7 +202,7 @@ function learn(d,i){
 
 function makeQ(w,pool){
  const others=shuf(pool.filter(x=>x.pt!==w.pt)).slice(0,3);const opts=shuf([w,...others]);
- const t=["hear","read","hearpt","speak","recall","recall"][Math.floor(Math.random()*6)];
+ const t=["hear","read","hearpt","speak","recall","recall","pic","pic"][Math.floor(Math.random()*8)];
  return {t,w,opts};
 }
 function practice(d){
@@ -209,6 +221,7 @@ function practice(d){
   let body="";
   if(q.t==="hear")body=`<p class="q">Suniye: iska matlab kya hai?</p><div class="row"><button class="spk" id="s">🔊</button></div>${voiceBtns}${optsHtml(q.opts.map(o=>o.ur))}`;
   if(q.t==="read")body=`<p class="q">Portuguese mein kaise kahenge?<br><span style="color:var(--blue)">"${esc(w.ur)}"</span></p>${optsHtml(q.opts.map(o=>o.pt))}`;
+  if(q.t==="pic")body=`<p class="q">Yeh tasveer dekhein: Portuguese mein kya kahenge?</p><div class="card"><div class="pic">${w.pic||"💬"}</div><div class="ur">${esc(w.ur)}</div></div>${optsHtml(q.opts.map(o=>o.pt))}`;
   if(q.t==="hearpt")body=`<p class="q">Suniye: kaunsa lafz bola gaya?</p><div class="row"><button class="spk" id="s">🔊</button></div>${voiceBtns}${optsHtml(q.opts.map(o=>o.pt))}`;
   if(q.t==="speak"||q.t==="recall")body=`${q.t==="recall"?`<p class="q">🤔 Pehle khud sochein, phir 🎤 mein bolein. Portuguese mein kaise kahenge?</p><div class="card"><div class="pt" style="font-size:28px">"${esc(w.ur)}"</div></div>`:`<p class="q">Bol kar dekhein! 🎤</p>`}<div class="card" id="ans" ${q.t==="recall"?'style="display:none;margin-top:10px"':""}><button class="spk" id="s">🔊</button><div class="pt">${esc(w.pt)}</div><div class="say">🗣️ ${esc(w.say)}</div><div class="ur">= ${esc(w.ur)}</div>${voiceBtns}</div>${(D||(SRC&&!micBlocked))?`<button class="mic" id="mic">🎤 Dabayein aur Portuguese bolein</button><p class="mut" id="part"></p>`:`<p class="mut">Sunein aur 3 baar zor se bolein. Phir neeche likh dein.</p>`}<input id="said" data-want="${esc(w.pt)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" lang="pt-PT" placeholder="${q.t==="recall"?"✍️ Ya yahan likhein":"✍️ Yahan likhein: "+esc(w.pt)}" style="width:100%;font:inherit;font-size:18px;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"><button class="ghost" id="skip" style="width:100%;margin-top:8px">${q.t==="recall"?"🤷 Pata nahi, jawab dikhao":"Maine zor se bol liya, aage chalein"}</button>`;
   app.innerHTML=head+body+`<div id="fb"></div><button class="big" id="go" ${(q.t==="speak"||q.t==="recall")?"":"disabled"}>Check karein</button>`;
@@ -220,7 +233,7 @@ function practice(d){
   const sk=document.getElementById("skip");if(sk&&mic&&q.t!=="recall")sk.style.display="none";if(sk)sk.onclick=()=>{if(q.t==="recall"&&!q.rev){q.rev=1;reveal();mark(w,false);save();if(!q.again)qs.push({t:"speak",w,opts:q.opts,again:1});sk.style.display="none";go.dataset.done=1;go.textContent="Aage chalein →";speak(w.pt);document.getElementById("fb").innerHTML=`<div class="fb no">Koi baat nahi! Yeh hai jawab 👆<small>Sunein aur 3 baar bolein. Yeh sawaal thori dair baad dobara aayega.</small></div>`;return}qs.shift();k++;run()};
   const sd=document.getElementById("said");if(sd)sd.oninput=()=>{if(!go.dataset.done)go.textContent="Check karein"};
   let sel=-1;const ob=[...app.querySelectorAll(".opt")];const go=document.getElementById("go");
-  ob.forEach((b,i)=>b.onclick=()=>{if(go.dataset.done)return;sel=i;ob.forEach(x=>x.classList.remove("sel"));b.classList.add("sel");if(q.t==="read")speak(q.opts[i].pt);go.disabled=false});
+  ob.forEach((b,i)=>b.onclick=()=>{if(go.dataset.done)return;sel=i;ob.forEach(x=>x.classList.remove("sel"));b.classList.add("sel");if(q.t==="read"||q.t==="pic")speak(q.opts[i].pt);go.disabled=false});
   go.onclick=()=>{
    if(go.dataset.done){qs.shift();k++;return run()}
    if(q.t==="speak"||q.t==="recall"){if(D&&D.active())D.stop().catch(()=>{});if(recOn&&rec)rec.stop();const said=document.getElementById("said").value;const sc=match(said,w.pt)?1:0,fb=document.getElementById("fb");
